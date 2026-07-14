@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.control-session.v1",
+  "title": "Decoded Hapa Red Team control session",
+  "type": "object",
+  "required": [
+    "schema", "session_id", "principal_id", "permissions", "audience",
+    "origin", "issued_at_epoch", "expires_at_epoch", "nonce"
+  ],
+  "properties": {
+    "schema": {"const": "hapa.red-team.control-session.v1"},
+    "session_id": {"type": "string", "pattern": "^sess-[a-f0-9]{32}$"},
+    "principal_id": {"type": "string", "minLength": 2, "maxLength": 160},
+    "permissions": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 160}
+    },
+    "audience": {"type": "string", "minLength": 1, "maxLength": 512},
+    "origin": {"type": "string", "minLength": 1, "maxLength": 512},
+    "issued_at_epoch": {"type": "integer", "minimum": 0},
+    "expires_at_epoch": {"type": "integer", "minimum": 1},
+    "nonce": {"type": "string", "pattern": "^[a-f0-9]{32}$"}
+  },
+  "additionalProperties": false,
+  "$comment": "This describes the signed token payload after strict canonical base64url decoding. Runtime verification also checks the signature, audience, origin, current principal roles, expiry, and revocation state."
+}

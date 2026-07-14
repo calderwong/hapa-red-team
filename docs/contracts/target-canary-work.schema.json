@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.target-canary-work.v1",
+  "title": "Target-local fixed canary work order",
+  "type": "object",
+  "required": [
+    "schema", "work_id", "idempotency_key", "offer_id", "target_node_id",
+    "target_resource_id", "card_id", "card_sha256", "action", "stage", "budget",
+    "enrollment_id", "capability_sha256", "scope_sha256", "delegation_sha256",
+    "authority_snapshot_sha256", "target_owned", "remote_command",
+    "raw_evidence_transfer", "created_at", "deadline"
+  ],
+  "properties": {
+    "schema": {"const": "hapa.red-team.target-canary-work.v1"},
+    "work_id": {"$ref": "#/$defs/id"},
+    "idempotency_key": {"$ref": "#/$defs/id"},
+    "offer_id": {"$ref": "#/$defs/id"},
+    "target_node_id": {"$ref": "#/$defs/id"},
+    "target_resource_id": {"$ref": "#/$defs/id"},
+    "card_id": {"$ref": "#/$defs/id"},
+    "card_sha256": {"$ref": "#/$defs/digest"},
+    "action": {"const": "sentinel_canary"},
+    "stage": {"enum": ["training_observation", "continuous_safe_canary"]},
+    "budget": {"$ref": "#/$defs/budget"},
+    "enrollment_id": {"$ref": "#/$defs/id"},
+    "capability_sha256": {"$ref": "#/$defs/digest"},
+    "scope_sha256": {"$ref": "#/$defs/digest"},
+    "delegation_sha256": {"$ref": "#/$defs/digest"},
+    "authority_snapshot_sha256": {"$ref": "#/$defs/digest"},
+    "target_owned": {"const": true},
+    "remote_command": {"const": false},
+    "raw_evidence_transfer": {"const": false},
+    "created_at": {"type": "string", "format": "date-time"},
+    "deadline": {"type": "string", "format": "date-time"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{1,159}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "budget": {
+      "type": "object",
+      "required": ["requests", "time_ms", "concurrency", "cost_minor"],
+      "properties": {
+        "requests": {"const": 1},
+        "time_ms": {"type": "integer", "minimum": 100, "maximum": 5000},
+        "concurrency": {"const": 1},
+        "cost_minor": {"const": 0}
+      },
+      "additionalProperties": false
+    }
+  },
+  "$comment": "This is created and consumed locally by the target. It contains no coordinator-selected tool, executable, command, argument, URL, or credential."
+}

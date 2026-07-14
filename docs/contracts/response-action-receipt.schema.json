@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.signed-response-action-receipt.v1",
+  "title": "Portable response Case timeline receipt",
+  "type": "object",
+  "required": ["receipt", "signature"],
+  "properties": {
+    "receipt": {
+      "type": "object",
+      "required": [
+        "schema", "receipt_id", "proposal_id", "proposal_hash", "playbook_artifact_sha256",
+        "case_id", "finding_id", "target_id", "scope_grant_id", "scope_authority_hash",
+        "action", "result", "actor_principal_id", "coordinator_principal_id", "command_hash",
+        "authority_decision_hash", "adapter_receipt_hashes", "evidence_refs",
+        "previous_receipt_hash", "detail", "occurred_at"
+      ],
+      "properties": {
+        "schema": {"const": "hapa.red-team.response-action-receipt.v1"},
+        "receipt_id": {"$ref": "#/$defs/id"},
+        "proposal_id": {"$ref": "#/$defs/id"},
+        "proposal_hash": {"$ref": "#/$defs/digest"},
+        "playbook_artifact_sha256": {"$ref": "#/$defs/digest"},
+        "case_id": {"$ref": "#/$defs/id"},
+        "finding_id": {"$ref": "#/$defs/id"},
+        "target_id": {"$ref": "#/$defs/id"},
+        "scope_grant_id": {"$ref": "#/$defs/id"},
+        "scope_authority_hash": {"$ref": "#/$defs/digest"},
+        "action": {"$ref": "#/$defs/id"},
+        "result": {"$ref": "#/$defs/id"},
+        "actor_principal_id": {"$ref": "#/$defs/id"},
+        "coordinator_principal_id": {"$ref": "#/$defs/id"},
+        "command_hash": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "authority_decision_hash": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "adapter_receipt_hashes": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/digest"}},
+        "evidence_refs": {"type": "array", "minItems": 1, "maxItems": 32, "items": {"$ref": "#/$defs/evidence"}},
+        "previous_receipt_hash": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "detail": {"type": "object", "maxProperties": 32},
+        "occurred_at": {"type": "string", "format": "date-time"}
+      },
+      "additionalProperties": false
+    },
+    "signature": {"$ref": "#/$defs/signature"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{1,159}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "evidence": {
+      "type": "object",
+      "required": ["manifest_id", "artifact_sha256", "classification", "owner_node_id"],
+      "properties": {
+        "manifest_id": {"$ref": "#/$defs/id"},
+        "artifact_sha256": {"$ref": "#/$defs/digest"},
+        "classification": {"enum": ["sanitized-summary", "encrypted-local", "target-owner-encrypted"]},
+        "owner_node_id": {"$ref": "#/$defs/id"}
+      },
+      "additionalProperties": false
+    },
+    "signature": {
+      "type": "object",
+      "required": ["schema", "algorithm", "assurance", "key_id", "purpose", "payload_sha256", "signed_at", "signature"],
+      "properties": {
+        "schema": {"const": "hapa.red-team.signature.v1"},
+        "algorithm": {"const": "ed25519"},
+        "assurance": {"const": "hapa-crypto-asymmetric-native-owner"},
+        "key_id": {"type": "string", "pattern": "^hapa-key:[a-f0-9]{32}$"},
+        "purpose": {"const": "hapa.red-team.response-action-receipt.v1"},
+        "payload_sha256": {"$ref": "#/$defs/digest"},
+        "signed_at": {"type": "string", "format": "date-time"},
+        "signature": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  },
+  "$comment": "A coordinator receipt is a timeline proof, not target mutation truth. State change requires the linked target adapter receipt hashes."
+}

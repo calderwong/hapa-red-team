@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.scope-status-action-envelope.v1",
+  "title": "Signed Scope Grant suspend/resume action",
+  "type": "object",
+  "required": ["action", "signature"],
+  "properties": {
+    "action": {
+      "type": "object",
+      "required": ["schema", "status_action_id", "grant_id", "actor_principal_id", "action", "reason_code", "occurred_at", "nonce"],
+      "properties": {
+        "schema": {"const": "hapa.red-team.scope-status-action.v1"},
+        "status_action_id": {"type": "string", "pattern": "^scope-status-[a-f0-9]{32}$"},
+        "grant_id": {"type": "string", "minLength": 2, "maxLength": 160},
+        "actor_principal_id": {"type": "string", "minLength": 2, "maxLength": 160},
+        "action": {"enum": ["suspend", "resume"]},
+        "reason_code": {"type": "string", "minLength": 1, "maxLength": 120},
+        "occurred_at": {"type": "string", "format": "date-time"},
+        "nonce": {"type": "string", "pattern": "^[a-f0-9]{32}$"}
+      },
+      "additionalProperties": false
+    },
+    "signature": {
+      "type": "object",
+      "required": ["schema", "algorithm", "assurance", "key_id", "purpose", "payload_sha256", "signed_at", "signature"],
+      "properties": {
+        "schema": {"const": "hapa.red-team.signature.v1"},
+        "algorithm": {"type": "string"},
+        "assurance": {"type": "string"},
+        "key_id": {"type": "string"},
+        "purpose": {"const": "hapa.red-team.scope-status-action.v1"},
+        "payload_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "signed_at": {"type": "string", "format": "date-time"},
+        "signature": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$comment": "Revocation uses hapa.red-team.scope-revocation.v1 and is terminal; it is intentionally not a status action that can be resumed."
+}

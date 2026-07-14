@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.assessment-offer.v1",
+  "type": "object",
+  "required": ["schema", "offer_id", "issuer_node", "target_node", "scope_hash", "policy_hash", "card_ids", "nonce", "sequence", "expires_at", "signature"],
+  "properties": {
+    "schema": {"const": "hapa.red-team.assessment-offer.v1"},
+    "offer_id": {"type": "string"},
+    "issuer_node": {"type": "string"},
+    "target_node": {"type": "string"},
+    "scope_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "policy_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "card_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "nonce": {"type": "string"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "signature": {"type": "string"},
+    "arbitrary_command": {"const": null}
+  },
+  "additionalProperties": false
+}

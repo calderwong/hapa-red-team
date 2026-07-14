@@ -1,0 +1,84 @@
+{
+  "schema": "hapa.red-team.sandbox-live-proof.v1",
+  "image_id": "sha256:7ddb6d2bafc8bc225ab238bfad5317a21b79f5c29be3cfe542c9f51a94c042ed",
+  "oci_sha256": "ccffec88caf86dec6fd030ad4c21cc96e61950d8bd0238980706c5a2b5535dd9",
+  "repeat_oci_sha256": "ccffec88caf86dec6fd030ad4c21cc96e61950d8bd0238980706c5a2b5535dd9",
+  "reproducible_build_match": true,
+  "docker_server_version": "29.1.3",
+  "docker_desktop_version": "4.55.0",
+  "build_network": "none",
+  "pull": false,
+  "base_image": "node@sha256:16e22a550f3863206a3f701448c45f7912c6896a62de43add43bb9c86130c3e2",
+  "sandbox_probe": "sandbox_ready",
+  "canary": {
+    "status": "completed",
+    "request_id": "rt16-live-canary-detector",
+    "input_sha256": "9b3d04cd9fdd93e9555ce602bf4528a7d14869447e6f2a4194ea4ce9c92aea61",
+    "checks": {
+      "capabilities_empty": true,
+      "home_absent": true,
+      "network_denied": true,
+      "no_new_privileges": true,
+      "non_root": true,
+      "rootfs_read_only": true
+    }
+  },
+  "passive_detector": {
+    "status": "completed",
+    "request_id": "rt16-live-detector-001",
+    "input_sha256": "c75172c96efed07695cce7fd66971a8454ee00888deb375d7ebf8ca656e6e04e",
+    "check_ids": ["content-security-policy"],
+    "raw_headers_in_input": false,
+    "url_in_input": false,
+    "body_in_input": false,
+    "credential_in_input": false,
+    "checks": {
+      "capabilities_empty": true,
+      "home_absent": true,
+      "network_denied": true,
+      "no_new_privileges": true,
+      "non_root": true,
+      "rootfs_read_only": true
+    }
+  },
+  "cleanup_verified": true,
+  "artifact": {
+    "manifest": {
+      "action_id": "passive_detector",
+      "artifact_id": "artifact-rt16-live-detector-7ddb6d2b",
+      "artifact_kind": "reviewed-worker-bundle",
+      "capabilities": ["passive_observation", "training_canary"],
+      "created_at": "2026-07-13T05:17:26.406Z",
+      "file_name": "hapa-red-team-rt16-detector.oci.tar",
+      "network_policy": "deny",
+      "provenance_sha256": "ea5ce347e6feb3ffd4e793168a5e67dd8b3ef2d915a375cb3ee98e279c1d051f",
+      "sbom_sha256": "22dc4804adf40ce43db0125c72521428b0079e342b4175db3f107d21e4c754df",
+      "schema": "hapa.red-team.worker-artifact-manifest.v1",
+      "sha256": "ccffec88caf86dec6fd030ad4c21cc96e61950d8bd0238980706c5a2b5535dd9",
+      "shell": false,
+      "signer_principal_id": "local-rt16-build-proof",
+      "size_bytes": 58100736,
+      "source_commit": "f32b5142257291162bc7ba6f0fd3039a9e44d27b56b00a3fcab65e9abec0343a"
+    },
+    "signature": {
+      "algorithm": "ed25519",
+      "assurance": "local-ephemeral-openssl-ed25519-build-proof-not-hapa-owner",
+      "key_id": "local-build-proof:sha256:156673ac7c987f8f7796958da93f8ce5641448aa21eccf5301cb6fe81f9811c1",
+      "payload_sha256": "11801150e0889838663c248d5810c4a0f9f54b3d8ae54dd2e9068cd0efeb6dbd",
+      "purpose": "hapa.red-team.worker-artifact.v1",
+      "schema": "hapa.red-team.signature.v1",
+      "signature": "N3rczN33DhgoLLaIcbbfizu-71df5Gcoj2lqF0Emp4r7Jp3d_B9-c7ywjHqCzER6pH5voS9nIzpsXRjDb1ZeBw",
+      "signed_at": "2026-07-13T05:17:26.406Z"
+    }
+  },
+  "build_proof_public_key_der_base64": "MCowBQYDK2VwAyEAmTkNXAccnwEbV2zG+iq+lzKSeBORL78VF+RD+7GNA0o=",
+  "signature_verified_during_build": true,
+  "release_approved": false,
+  "native_owner_signed": false,
+  "remote_activation": false,
+  "limitations": [
+    "local deterministic canary and networkless passive-detector proof only",
+    "ephemeral OpenSSL signing key is not a Hapa Keys/Crypto native-owner release identity",
+    "service/watch/federation routing and the signed-authority exact-destination host fetch proxy are not activated"
+  ]
+}

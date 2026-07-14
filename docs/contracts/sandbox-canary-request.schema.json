@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.sandbox-canary-request.v1",
+  "title": "Digest-pinned sandbox canary request",
+  "type": "object",
+  "required": ["schema", "request_id", "action_id", "payload", "payload_sha256"],
+  "properties": {
+    "schema": {"const": "hapa.red-team.sandbox-canary-request.v1"},
+    "request_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "action_id": {"const": "sentinel_canary"},
+    "payload": {"type": "object"},
+    "payload_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "additionalProperties": false,
+  "$comment": "Runtime additionally enforces canonical JSON, a 64 KiB request ceiling, no authority fields, and Training Range-only URI values. The caller chooses no command, argv, executable, mount, environment, or destination."
+}

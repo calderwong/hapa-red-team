@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.sandbox-passive-detector-request.v1",
+  "title": "Networkless passive detector request",
+  "type": "object",
+  "required": ["schema", "request_id", "action_id", "payload", "payload_sha256"],
+  "properties": {
+    "schema": {"const": "hapa.red-team.sandbox-passive-detector-request.v1"},
+    "request_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+    "action_id": {"const": "passive_detector"},
+    "payload": {
+      "type": "object",
+      "required": ["schema", "scanner_id", "status", "header_facts", "resolved_check_ids"],
+      "properties": {
+        "schema": {"const": "hapa.red-team.sanitized-observation.v1"},
+        "scanner_id": {"enum": ["auth_guard", "security_headers"]},
+        "status": {"type": "integer", "minimum": 100, "maximum": 599},
+        "header_facts": {
+          "type": "object",
+          "required": [
+            "content_security_policy_present",
+            "referrer_policy_present",
+            "x_content_type_options_nosniff"
+          ],
+          "properties": {
+            "content_security_policy_present": {"type": "boolean"},
+            "referrer_policy_present": {"type": "boolean"},
+            "x_content_type_options_nosniff": {"type": "boolean"}
+          },
+          "additionalProperties": false
+        },
+        "resolved_check_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 3,
+          "items": {
+            "enum": [
+              "anonymous-access-denied",
+              "content-security-policy",
+              "referrer-policy",
+              "x-content-type-options"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "payload_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "additionalProperties": false,
+  "$comment": "The trusted host fetch proxy constructs payload. URLs, origins, raw headers, bodies, cookies, credentials, redirect locations, socket handles, and authority tokens are forbidden. Runtime also binds resolved check IDs to the selected scanner."
+}

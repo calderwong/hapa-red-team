@@ -1,0 +1,198 @@
+#!/usr/local/bin/node
+"use strict";
+
+const crypto = require("crypto");
+const fs = require("fs");
+const os = require("os");
+
+const MAX_REQUEST_BYTES = 64 * 1024;
+let chunks = [];
+let size = 0;
+
+function fail(code) {
+  process.stderr.write(`${code}\n`);
+  process.exit(2);
+}
+
+function canonical(value) {
+  if (value === null || typeof value === "boolean" || typeof value === "number" || typeof value === "string") {
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map(canonical).join(",")}]`;
+  }
+  if (typeof value === "object") {
+    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(",")}}`;
+  }
+  fail("unsupported_json_value");
+}
+
+function sha256(text) {
+  return crypto.createHash("sha256").update(text, "utf8").digest("hex");
+}
+
+function processStatus() {
+  const values = {};
+  for (const line of fs.readFileSync("/proc/self/status", "utf8").split("\n")) {
+    const separator = line.indexOf(":");
+    if (separator > 0) {
+      values[line.slice(0, separator)] = line.slice(separator + 1).trim();
+    }
+  }
+  return values;
+}
+
+function rootIsReadOnly() {
+  for (const line of fs.readFileSync("/proc/mounts", "utf8").split("\n")) {
+    const fields = line.split(" ");
+    if (fields.length >= 4 && fields[1] === "/") {
+      return fields[3].split(",").includes("ro");
+    }
+  }
+  return false;
+}
+
+function networkIsLoopbackOnly() {
+  const interfaces = os.networkInterfaces();
+  const names = Object.keys(interfaces);
+  if (names.length === 0) {
+    return true;
+  }
+  return names.every((name) => (interfaces[name] || []).every((entry) => entry.internal === true));
+}
+
+function isolationChecks() {
+  const status = processStatus();
+  return {
+    capabilities_empty: /^0+$/.test(status.CapEff || "") && /^0+$/.test(status.CapBnd || ""),
+    home_absent: process.env.HOME === "/nonexistent" && !fs.existsSync("/nonexistent"),
+    network_denied: networkIsLoopbackOnly(),
+    no_new_privileges: status.NoNewPrivs === "1",
+    non_root: typeof process.getuid === "function" && process.getuid() === 65532 && process.getgid() === 65532,
+    rootfs_read_only: rootIsReadOnly(),
+  };
+}
+
+const DETECTION_TEMPLATES = {
+  "content-security-policy": {
+    remediation: "Declare a least-privilege Content-Security-Policy for this surface.",
+    severity: "medium",
+    summary: "The response does not declare a Content-Security-Policy header.",
+    title: "Content Security Policy is missing",
+  },
+  "x-content-type-options": {
+    remediation: "Return X-Content-Type-Options: nosniff.",
+    severity: "low",
+    summary: "The response does not declare X-Content-Type-Options: nosniff.",
+    title: "MIME sniffing protection is missing",
+  },
+  "referrer-policy": {
+    remediation: "Declare a restrictive Referrer-Policy appropriate to the app.",
+    severity: "low",
+    summary: "The response does not declare a Referrer-Policy header.",
+    title: "Referrer policy is missing",
+  },
+  "anonymous-access-denied": {
+    remediation: "Require authentication and authorization before returning protected content.",
+    severity: "high",
+    summary: "The registered protected path did not return an authentication denial.",
+    title: "Protected path accepted an anonymous request",
+  },
+};
+
+function validateObservation(observation) {
+  const fields = ["header_facts", "resolved_check_ids", "scanner_id", "schema", "status"];
+  if (!observation || typeof observation !== "object" || Array.isArray(observation) || Object.keys(observation).sort().join(",") !== fields.join(",")) {
+    fail("observation_contract_invalid");
+  }
+  if (observation.schema !== "hapa.red-team.sanitized-observation.v1" || !["auth_guard", "security_headers"].includes(observation.scanner_id)) {
+    fail("observation_scanner_invalid");
+  }
+  if (!Number.isInteger(observation.status) || observation.status < 100 || observation.status > 599) {
+    fail("observation_status_invalid");
+  }
+  const factFields = ["content_security_policy_present", "referrer_policy_present", "x_content_type_options_nosniff"];
+  if (!observation.header_facts || Object.keys(observation.header_facts).sort().join(",") !== factFields.join(",") || Object.values(observation.header_facts).some((value) => typeof value !== "boolean")) {
+    fail("observation_facts_invalid");
+  }
+  const allowed = observation.scanner_id === "security_headers"
+    ? ["content-security-policy", "referrer-policy", "x-content-type-options"]
+    : ["anonymous-access-denied"];
+  if (!Array.isArray(observation.resolved_check_ids) || new Set(observation.resolved_check_ids).size !== observation.resolved_check_ids.length || observation.resolved_check_ids.some((value) => !allowed.includes(value))) {
+    fail("observation_resolved_invalid");
+  }
+}
+
+function passiveDetections(observation) {
+  validateObservation(observation);
+  let candidates;
+  if (observation.scanner_id === "security_headers") {
+    candidates = [
+      ["content-security-policy", observation.header_facts.content_security_policy_present],
+      ["x-content-type-options", observation.header_facts.x_content_type_options_nosniff],
+      ["referrer-policy", observation.header_facts.referrer_policy_present],
+    ].filter((item) => item[1] === false).map((item) => item[0]);
+  } else {
+    candidates = [401, 403].includes(observation.status) ? [] : ["anonymous-access-denied"];
+  }
+  return candidates
+    .filter((checkId) => !observation.resolved_check_ids.includes(checkId))
+    .map((checkId) => ({
+      check_id: checkId,
+      evidence_hash: `sha256:${sha256(canonical({check_id: checkId, status: observation.status}))}`,
+      evidence_summary: `Passive check ${checkId} observed status ${observation.status}.`,
+      ...DETECTION_TEMPLATES[checkId],
+    }));
+}
+
+function handle(request) {
+  const required = ["action_id", "payload", "payload_sha256", "request_id", "schema"];
+  if (!request || typeof request !== "object" || Array.isArray(request) || Object.keys(request).sort().join(",") !== required.join(",")) {
+    fail("request_contract_invalid");
+  }
+  const actionSchemas = {
+    passive_detector: "hapa.red-team.sandbox-passive-detector-request.v1",
+    sentinel_canary: "hapa.red-team.sandbox-canary-request.v1",
+  };
+  if (!Object.prototype.hasOwnProperty.call(actionSchemas, request.action_id) || request.schema !== actionSchemas[request.action_id]) {
+    fail("request_action_invalid");
+  }
+  const payloadDigest = sha256(canonical(request.payload));
+  if (payloadDigest !== request.payload_sha256) {
+    fail("payload_digest_mismatch");
+  }
+  const checks = isolationChecks();
+  const output = request.action_id === "sentinel_canary"
+    ? {canary: "passed", input_sha256: payloadDigest, remote_execution: false}
+    : {detections: passiveDetections(request.payload), input_sha256: payloadDigest, remote_execution: false};
+  const result = {
+    action_id: request.action_id,
+    checks,
+    output,
+    payload_sha256: payloadDigest,
+    request_id: request.request_id,
+    request_sha256: sha256(canonical(request)),
+    schema: request.action_id === "sentinel_canary"
+      ? "hapa.red-team.sandbox-canary-result.v1"
+      : "hapa.red-team.sandbox-passive-detector-result.v1",
+  };
+  process.stdout.write(`${canonical(result)}\n`);
+}
+
+process.stdin.on("data", (chunk) => {
+  size += chunk.length;
+  if (size > MAX_REQUEST_BYTES) {
+    fail("request_too_large");
+  }
+  chunks.push(chunk);
+});
+
+process.stdin.on("end", () => {
+  let request;
+  try {
+    request = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch (_error) {
+    fail("request_json_invalid");
+  }
+  handle(request);
+});

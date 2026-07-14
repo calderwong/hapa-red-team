@@ -1,0 +1,150 @@
+{
+  "schema": "hapa.node.manifest.v1",
+  "node_id": "hapa-red-team-node",
+  "canonical_id": "hapa-red-team-node",
+  "aliases": ["hapa-red-team", "Hapa Red Team", "Hapa-Red-Team"],
+  "node_type": "security_trust",
+  "display_name": "Hapa Red Team",
+  "description": "Local-first defensive Watchtower for authorized Hapa security observation, deterministic validation, Finding and Resolution Cards, Avatar memory and XP, governed reward proposals, and signed target-executed federation.",
+  "use_case": "Always watching, never always attacking: continuously observe registered local Hapa targets, require exact grants for active validation, remember the repair loop, and preserve evidence and reward integrity.",
+  "status": "lovable_local_mvp",
+  "owner": "Hapa.ai / Calder Wong",
+  "implementation_root": ".",
+  "default_port": 8891,
+  "auth_type": "loopback_bearer_or_same_origin_session",
+  "credential_contracts": {
+    "launcher": "mode-0600 local admin token; never shared with collectors",
+    "telemetry": "mode-0600 telemetry.read-only token resolved by secure runtime reference"
+  },
+  "launch_config": {
+    "command": "python3 -m hapa_red_team serve --host 127.0.0.1 --port 8891",
+    "cwd": ".",
+    "env": {"HAPA_RED_TEAM_PORT": "8891"}
+  },
+  "watch_service": {
+    "platform": "darwin",
+    "service_type": "per_user_launchagent",
+    "label": "com.hapa.red-team.sentinel",
+    "install_policy": "explicit_cli_consent_disabled_by_default",
+    "control_interface": "watch-service-* CLI only",
+    "restart_policy": "RunAtLoad and KeepAlive; resumes at next user login after logout or reboot",
+    "credential_policy": "no embedded environment variables, tokens, cookies, or target credentials",
+    "receipt_events": ["ops.watch_service.installed", "ops.watch_service.started", "ops.watch_service.stopped", "ops.watch_service.uninstalled"]
+  },
+  "capabilities": [
+    "security-watchtower",
+    "authorized-local-assessment",
+    "scope-grant-policy",
+    "deterministic-training-range",
+    "finding-resolution-cards",
+    "avatar-red-team-memory",
+    "red-team-experience-ledger",
+    "governed-reward-proposals",
+    "continuous-safe-observation",
+    "receipt-backed-watch-plans",
+    "explicit-foreground-supervisor",
+    "explicit-consent-persistent-watch-service",
+    "signed-assessment-envelope-validation",
+    "avatar-bound-actor-attribution",
+    "native-watch-delegations",
+    "api",
+    "cli",
+    "web",
+    "docs",
+    "tests"
+  ],
+  "endpoints": {
+    "health": "/health",
+    "capabilities": "/capabilities",
+    "overview": "/v1/overview",
+    "targets": "/v1/targets",
+    "scope_grants": "/v1/scope-grants",
+    "attack_cards": "/v1/attack-cards",
+    "runs": "/v1/runs",
+    "findings": "/v1/findings",
+    "avatars": "/v1/avatars",
+    "memories": "/v1/memories",
+    "memory_previews": "/v1/memory-previews",
+    "xp_events": "/v1/xp-events",
+    "xp_reconciliation": "/v1/xp-reconciliation",
+    "rewards": "/v1/reward-proposals",
+    "reward_dossiers": "/v1/reward-dossiers",
+    "card_outbox": "/v1/card-outbox",
+    "bank_status": "/v1/bank-status",
+    "watch_status": "/v1/watch-status",
+    "watch_plans": "/v1/watch-plans",
+    "watch_plan_challenge": "/v1/watch-plans/challenge",
+    "watch_plan_receipts": "/v1/watch-plan-receipts",
+    "jobs": "/v1/jobs",
+    "supervisor": "/v1/supervisor",
+    "supervisor_receipts": "/v1/supervisor/receipts",
+    "telemetry": "/v1/telemetry",
+    "readiness": "/v1/readiness",
+    "diagnostics": "/v1/diagnostics",
+    "docs": "/v1/docs",
+    "smoke": "/v1/smoke"
+  },
+  "cli": {
+    "command": "python3 -m hapa_red_team",
+    "commands": ["health", "readiness", "telemetry", "diagnostics", "deep-check", "ui-session", "capabilities", "bootstrap", "smoke", "dashboard", "watch-once", "watch-status", "watch-plans", "watch-plan-receipts", "watch-plan-set", "watch-plan-challenge", "watch-plan-pause", "watch-plan-drain", "watch-plan-resume", "watch-plan-stop", "supervisor-status", "supervisor-receipts", "supervisor-start", "supervisor-resume", "supervisor-drain", "supervisor-stop", "supervisor-heartbeat", "watch-service-install", "watch-service-enable", "watch-service-status", "watch-service-disable", "watch-service-uninstall", "watch-service-receipts", "avatars", "cards", "targets", "scopes", "signed-scopes", "signed-scope-status", "register-signed-scope", "apply-signed-scope-action", "runs", "findings", "memories", "memory-previews", "xp", "xp-reconciliation", "rewards", "reward-dossiers", "docs", "events", "card-outbox", "bank-status", "list", "run", "register-target", "verify", "resolve", "retest", "reward", "approve-reward", "validate-offer", "kill", "watch", "serve"]
+  },
+  "ui": {
+    "entry": "web/index.html",
+    "route": "/",
+    "scope": "NeonBlade Watchtower, Mission Composer, War Room, Finding Forge, Repair Loop, Avatar Chronicle, Rewards Chamber, and Docs"
+  },
+  "parity": {
+    "api": true,
+    "cli": true,
+    "ui": true,
+    "desktop": false,
+    "tests": true,
+    "scope": "Local deterministic observation/simulation, durable Watch Plans, crash-safe replay, and an explicitly consented per-user macOS Watchtower service are verified. The API/UI cannot install or enable the service; no hidden process is auto-installed. Strix execution, Card Plane acknowledgement, Second Brain memory promotion, Bank settlement, and remote execution are scaffolded or unavailable and are never represented as live."
+  },
+  "card_plane": {
+    "origin_namespace": "hapa.redteam",
+    "role": "local-origin-outbox",
+    "card_types": ["Finding", "Resolution", "Chronicle"],
+    "planned_card_types": ["Target", "Hypothesis", "Lesson"],
+    "subscriber_truth": "hapa-overwind-node/Postgres after acknowledgement",
+    "offline_policy": "local-unacknowledged or bounded local-stale; never replicated truth"
+  },
+  "avatar_memory": {
+    "contract": "hapa.avatar-memory-packet.v1",
+    "schema_path": "docs/contracts/avatar-memory-packet.schema.json",
+    "mode": "durable sanitized outbox",
+    "writer_status": "unavailable_pending_second_brain_authenticated_writer"
+  },
+  "hapa_bank": {
+    "base_url": "http://127.0.0.1:8888",
+    "mode": "capability_probe_and_reward_proposal_outbox",
+    "settlement_status": "unavailable_read_only_bank_api",
+    "paid_truth": "requires immutable Bank receipt"
+  },
+  "scanner_adapters": {
+    "deterministic_local": "verified",
+    "strix": "scaffold_pinned_review_only",
+    "strix_review_commit": "bf29ac9fc6412231e287415f1125f190b2b44d0c"
+  },
+  "related_nodes": ["hapa-keys-node", "hapa-crypto-node", "hapa-anvil-node", "hapa-overwind-node", "hapa-lore-node", "hapa-agent-registry-node", "hapa-open-tasks-node", "hapa-telemetry-node", "hapa-second-brain", "CardAppPrototype"],
+  "coordination": {
+    "kanban": {
+      "project_id": "hapa-app-hapa-red-team",
+      "event_log": "$HAPA_OVERWATCH_KANBAN_ROOT/data/hapa-app-hapa-red-team/events.ndjson"
+    }
+  },
+  "docs": {
+    "readme": "README.md",
+    "agents": "AGENTS.md",
+    "api": "docs/API.md",
+    "cli": "docs/CLI.md",
+    "persistent_watch_service": "docs/PERSISTENT_WATCH_SERVICE.md",
+    "ui": "docs/UI.md",
+    "feature_parity": "docs/FEATURE_PARITY.md",
+    "connectivity": "docs/HAPA_CONNECTIVITY.md",
+    "publication_boundary": "docs/PUBLICATION_BOUNDARY.md",
+    "security": "SECURITY.md",
+    "threat_model": "docs/THREAT_MODEL.md",
+    "rules_of_engagement": "docs/RULES_OF_ENGAGEMENT.md"
+  }
+}

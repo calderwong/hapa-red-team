@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.sandbox-passive-detector-result.v1",
+  "title": "Networkless passive detector result",
+  "type": "object",
+  "required": [
+    "schema", "request_id", "action_id", "request_sha256",
+    "payload_sha256", "checks", "output"
+  ],
+  "properties": {
+    "schema": {"const": "hapa.red-team.sandbox-passive-detector-result.v1"},
+    "request_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+    "action_id": {"const": "passive_detector"},
+    "request_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "payload_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "checks": {
+      "type": "object",
+      "required": [
+        "capabilities_empty", "home_absent", "network_denied",
+        "no_new_privileges", "non_root", "rootfs_read_only"
+      ],
+      "properties": {
+        "capabilities_empty": {"const": true},
+        "home_absent": {"const": true},
+        "network_denied": {"const": true},
+        "no_new_privileges": {"const": true},
+        "non_root": {"const": true},
+        "rootfs_read_only": {"const": true}
+      },
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "required": ["detections", "input_sha256", "remote_execution"],
+      "properties": {
+        "detections": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": [
+              "check_id", "title", "severity", "summary", "remediation",
+              "evidence_summary", "evidence_hash"
+            ],
+            "properties": {
+              "check_id": {
+                "enum": [
+                  "anonymous-access-denied", "content-security-policy",
+                  "referrer-policy", "x-content-type-options"
+                ]
+              },
+              "title": {"type": "string"},
+              "severity": {"enum": ["low", "medium", "high"]},
+              "summary": {"type": "string"},
+              "remediation": {"type": "string"},
+              "evidence_summary": {"type": "string"},
+              "evidence_hash": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "input_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "remote_execution": {"const": false}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$comment": "Runtime additionally enforces canonical finding templates, scanner-specific check IDs, resolved-check exclusion, unique checks, request/payload digest binding, and literal true for every isolation check."
+}

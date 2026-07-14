@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.signed-response-retest-receipt.v1",
+  "title": "Independent post-response retest receipt",
+  "type": "object",
+  "required": ["retest", "signature"],
+  "properties": {
+    "retest": {
+      "type": "object",
+      "required": ["schema", "retest_id", "proposal_id", "proposal_hash", "retester_principal_id", "passed", "before_state_sha256", "after_state_sha256", "evidence_refs", "occurred_at", "nonce"],
+      "properties": {
+        "schema": {"const": "hapa.red-team.response-retest-receipt.v1"},
+        "retest_id": {"$ref": "#/$defs/id"},
+        "proposal_id": {"$ref": "#/$defs/id"},
+        "proposal_hash": {"$ref": "#/$defs/digest"},
+        "retester_principal_id": {"$ref": "#/$defs/id"},
+        "passed": {"type": "boolean"},
+        "before_state_sha256": {"$ref": "#/$defs/digest"},
+        "after_state_sha256": {"$ref": "#/$defs/digest"},
+        "evidence_refs": {"type": "array", "minItems": 1, "maxItems": 32, "items": {"$ref": "#/$defs/evidence"}},
+        "occurred_at": {"type": "string", "format": "date-time"},
+        "nonce": {"$ref": "#/$defs/id"}
+      },
+      "additionalProperties": false
+    },
+    "signature": {"$ref": "#/$defs/signature"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{1,159}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "evidence": {
+      "type": "object",
+      "required": ["manifest_id", "artifact_sha256", "classification", "owner_node_id"],
+      "properties": {
+        "manifest_id": {"$ref": "#/$defs/id"},
+        "artifact_sha256": {"$ref": "#/$defs/digest"},
+        "classification": {"enum": ["sanitized-summary", "encrypted-local", "target-owner-encrypted"]},
+        "owner_node_id": {"$ref": "#/$defs/id"}
+      },
+      "additionalProperties": false
+    },
+    "signature": {
+      "type": "object",
+      "required": ["schema", "algorithm", "assurance", "key_id", "purpose", "payload_sha256", "signed_at", "signature"],
+      "properties": {
+        "schema": {"const": "hapa.red-team.signature.v1"},
+        "algorithm": {"const": "ed25519"},
+        "assurance": {"const": "hapa-crypto-asymmetric-native-owner"},
+        "key_id": {"type": "string", "pattern": "^hapa-key:[a-f0-9]{32}$"},
+        "purpose": {"const": "hapa.red-team.response-retest-receipt.v1"},
+        "payload_sha256": {"$ref": "#/$defs/digest"},
+        "signed_at": {"type": "string", "format": "date-time"},
+        "signature": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.target-federation-receipt-envelope.v1",
+  "title": "Signed target federation lifecycle receipt",
+  "type": "object",
+  "required": ["document", "signature"],
+  "properties": {
+    "document": {
+      "type": "object",
+      "required": [
+        "schema", "protocol_version", "receipt_id", "receipt_type", "target_node_id",
+        "target_principal_id", "peer_node_id", "subject_type", "subject_id",
+        "delegation_id", "in_reply_to_sha256", "stage", "state", "reason_code",
+        "authority_snapshot_sha256", "work_id", "outcome",
+        "encrypted_evidence_references", "target_executed", "execution_location",
+        "remote_administration", "raw_evidence_transferred", "issued_at"
+      ],
+      "properties": {
+        "schema": {"const": "hapa.red-team.target-federation-receipt.v1"},
+        "protocol_version": {"const": "1.0"},
+        "receipt_id": {"$ref": "#/$defs/id"},
+        "receipt_type": {"enum": ["enrollment", "acceptance", "denial", "run", "completion", "cancellation", "revocation"]},
+        "target_node_id": {"$ref": "#/$defs/id"},
+        "target_principal_id": {"$ref": "#/$defs/id"},
+        "peer_node_id": {"$ref": "#/$defs/id"},
+        "subject_type": {"enum": ["enrollment", "delegation", "offer"]},
+        "subject_id": {"$ref": "#/$defs/id"},
+        "delegation_id": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "in_reply_to_sha256": {"$ref": "#/$defs/digest"},
+        "stage": {"anyOf": [{"enum": ["heartbeat", "dry_run", "training_observation", "continuous_safe_canary"]}, {"type": "null"}]},
+        "state": {"$ref": "#/$defs/id"},
+        "reason_code": {"$ref": "#/$defs/id"},
+        "authority_snapshot_sha256": {"anyOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+        "work_id": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "outcome": {"anyOf": [{"enum": ["passed", "finding", "cancelled", "failed"]}, {"type": "null"}]},
+        "encrypted_evidence_references": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {"$ref": "encrypted-evidence-reference.schema.json"}
+        },
+        "target_executed": {"type": "boolean"},
+        "execution_location": {"const": "target_local"},
+        "remote_administration": {"const": false},
+        "raw_evidence_transferred": {"const": false},
+        "issued_at": {"type": "string", "format": "date-time"}
+      },
+      "additionalProperties": false
+    },
+    "signature": {"$ref": "#/$defs/signature"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{1,159}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "signature": {
+      "type": "object",
+      "required": ["schema", "algorithm", "assurance", "key_id", "purpose", "payload_sha256", "signed_at", "signature"],
+      "properties": {
+        "schema": {"const": "hapa.red-team.signature.v1"},
+        "algorithm": {"const": "ed25519"},
+        "assurance": {"const": "hapa-crypto-asymmetric-native-owner"},
+        "key_id": {"type": "string", "pattern": "^hapa-key:[a-f0-9]{32}$"},
+        "purpose": {"const": "hapa.red-team.target-federation-receipt.v1"},
+        "payload_sha256": {"$ref": "#/$defs/digest"},
+        "signed_at": {"type": "string", "format": "date-time"},
+        "signature": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  },
+  "$comment": "Receipt truth is target-signed and idempotent. An acceptance is not a run; a run is not a completion; raw evidence and remote administration are always false."
+}

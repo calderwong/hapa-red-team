@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.scope-grant.v1",
+  "type": "object",
+  "required": ["schema", "grant_id", "issuer", "target_ids", "allowed_card_ids", "mode", "starts_at", "expires_at", "nonce", "policy_version", "integrity_hash"],
+  "properties": {
+    "schema": {"const": "hapa.red-team.scope-grant.v1"},
+    "grant_id": {"type": "string"},
+    "issuer": {"type": "string"},
+    "target_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "allowed_card_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "mode": {"enum": ["observe", "simulate", "validate"]},
+    "starts_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "nonce": {"type": "string", "minLength": 12},
+    "policy_version": {"type": "string"},
+    "integrity_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "signature_status": {"enum": ["local-integrity-only", "verified", "invalid", "unavailable"]}
+    ,"id": {"type": "string"}
+    ,"target_id": {"type": "string"}
+    ,"card_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+    ,"modes": {"type": "array", "minItems": 1, "items": {"enum": ["observation", "simulation", "validation"]}}
+    ,"methods": {"type": "array", "items": {"const": "GET"}}
+    ,"max_impact": {"const": "passive"}
+    ,"issued_by": {"type": "string"}
+    ,"status": {"const": "active"}
+    ,"permitted_destinations": {"type": "array", "items": {"type": "string"}}
+    ,"explicit_exclusions": {"type": "array", "items": {"type": "string"}}
+    ,"budgets": {"type": "object"}
+    ,"evidence_policy": {"type": "object"}
+  },
+  "additionalProperties": false
+}

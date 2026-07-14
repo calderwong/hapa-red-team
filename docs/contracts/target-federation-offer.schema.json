@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.target-canary-offer-envelope.v1",
+  "title": "Signed target canary offer",
+  "type": "object",
+  "required": ["document", "signature"],
+  "properties": {
+    "document": {
+      "type": "object",
+      "required": [
+        "schema", "protocol_version", "offer_id", "issuer_node_id",
+        "issuer_principal_id", "target_node_id", "enrollment_id", "delegation_id",
+        "delegation_sha256", "capability_id", "capability_sha256", "scope_id",
+        "scope_sha256", "target_resource_id", "card_id", "card_sha256", "stage",
+        "sequence", "nonce", "issued_at", "not_before", "expires_at",
+        "requested_budget", "evidence_exchange", "raw_evidence_transfer"
+      ],
+      "properties": {
+        "schema": {"const": "hapa.red-team.target-canary-offer.v1"},
+        "protocol_version": {"const": "1.0"},
+        "offer_id": {"$ref": "#/$defs/id"},
+        "issuer_node_id": {"$ref": "#/$defs/id"},
+        "issuer_principal_id": {"$ref": "#/$defs/id"},
+        "target_node_id": {"$ref": "#/$defs/id"},
+        "enrollment_id": {"$ref": "#/$defs/id"},
+        "delegation_id": {"$ref": "#/$defs/id"},
+        "delegation_sha256": {"$ref": "#/$defs/digest"},
+        "capability_id": {"$ref": "#/$defs/id"},
+        "capability_sha256": {"$ref": "#/$defs/digest"},
+        "scope_id": {"$ref": "#/$defs/id"},
+        "scope_sha256": {"$ref": "#/$defs/digest"},
+        "target_resource_id": {"$ref": "#/$defs/id"},
+        "card_id": {"$ref": "#/$defs/id"},
+        "card_sha256": {"$ref": "#/$defs/digest"},
+        "stage": {"enum": ["heartbeat", "dry_run", "training_observation", "continuous_safe_canary"]},
+        "sequence": {"type": "integer", "minimum": 1},
+        "nonce": {"$ref": "#/$defs/nonce"},
+        "issued_at": {"type": "string", "format": "date-time"},
+        "not_before": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"},
+        "requested_budget": {"$ref": "#/$defs/budget"},
+        "evidence_exchange": {"const": "encrypted_references_only"},
+        "raw_evidence_transfer": {"const": false}
+      },
+      "additionalProperties": false
+    },
+    "signature": {"$ref": "#/$defs/signature"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{1,159}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "nonce": {"type": "string", "pattern": "^[A-Za-z0-9_-]{24,200}$"},
+    "budget": {
+      "type": "object",
+      "required": ["requests", "time_ms", "concurrency", "cost_minor"],
+      "properties": {
+        "requests": {"const": 1},
+        "time_ms": {"type": "integer", "minimum": 100, "maximum": 5000},
+        "concurrency": {"const": 1},
+        "cost_minor": {"const": 0}
+      },
+      "additionalProperties": false
+    },
+    "signature": {
+      "type": "object",
+      "required": ["schema", "algorithm", "assurance", "key_id", "purpose", "payload_sha256", "signed_at", "signature"],
+      "properties": {
+        "schema": {"const": "hapa.red-team.signature.v1"},
+        "algorithm": {"const": "ed25519"},
+        "assurance": {"const": "hapa-crypto-asymmetric-native-owner"},
+        "key_id": {"type": "string", "pattern": "^hapa-key:[a-f0-9]{32}$"},
+        "purpose": {"const": "hapa.red-team.target-canary-offer.v1"},
+        "payload_sha256": {"$ref": "#/$defs/digest"},
+        "signed_at": {"type": "string", "format": "date-time"},
+        "signature": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  },
+  "$comment": "There is deliberately no command, executable, URL, credential, tool, payload, or evidence body field. Runtime validation cross-binds every digest to target-issued authority."
+}

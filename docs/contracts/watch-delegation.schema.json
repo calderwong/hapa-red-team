@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.watch-delegation-envelope.v1",
+  "type": "object",
+  "required": ["delegation", "signature"],
+  "properties": {
+    "delegation": {
+      "type": "object",
+      "required": [
+        "schema", "delegation_id", "issuer_principal_id", "avatar_id",
+        "plan_id", "plan_generation", "target_id", "card_id", "card_digest",
+        "plan_contract_hash", "scope_grant_id", "scope_authority_hash",
+        "permission", "method", "effect", "issued_at", "starts_at",
+        "expires_at", "nonce", "status"
+      ],
+      "properties": {
+        "schema": {"const": "hapa.red-team.watch-delegation.v1"},
+        "delegation_id": {"type": "string"},
+        "issuer_principal_id": {"type": "string"},
+        "avatar_id": {"type": "string"},
+        "plan_id": {"type": "string"},
+        "plan_generation": {"type": "integer", "minimum": 1},
+        "target_id": {"type": "string"},
+        "card_id": {"type": "string"},
+        "card_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "plan_contract_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "scope_grant_id": {"type": "string"},
+        "scope_authority_hash": {"type": "string"},
+        "permission": {"const": "watch.run"},
+        "method": {"const": "GET"},
+        "effect": {"const": "passive-observation"},
+        "issued_at": {"type": "string", "format": "date-time"},
+        "starts_at": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"},
+        "nonce": {"type": "string", "minLength": 24},
+        "status": {"const": "active"}
+      },
+      "additionalProperties": false
+    },
+    "signature": {
+      "type": "object",
+      "required": [
+        "schema", "algorithm", "assurance", "key_id", "purpose",
+        "payload_sha256", "signed_at", "signature"
+      ],
+      "properties": {
+        "schema": {"const": "hapa.red-team.signature.v1"},
+        "algorithm": {"const": "ed25519"},
+        "assurance": {"const": "hapa-crypto-asymmetric-native-owner"},
+        "key_id": {"type": "string"},
+        "purpose": {"const": "hapa.red-team.watch-delegation.v1"},
+        "payload_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "signed_at": {"type": "string", "format": "date-time"},
+        "signature": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

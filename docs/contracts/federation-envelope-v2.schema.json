@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.federation-envelope.v2",
+  "title": "Signed target-executed federation envelope v2",
+  "type": "object",
+  "required": ["message", "signature"],
+  "properties": {
+    "message": {
+      "type": "object",
+      "required": [
+        "schema", "protocol_version", "message_type", "message_id", "issuer_node",
+        "target_node", "issuer_principal_id", "sequence", "nonce", "issued_at",
+        "not_before", "expires_at", "in_reply_to", "payload"
+      ],
+      "properties": {
+        "schema": {"const": "hapa.red-team.federation-envelope.v2"},
+        "protocol_version": {"const": "2.0"},
+        "message_type": {"enum": ["assessment_offer", "acceptance", "denial", "run_receipt", "finding_envelope", "ack"]},
+        "message_id": {"type": "string", "minLength": 2, "maxLength": 160},
+        "issuer_node": {"type": "string", "minLength": 2, "maxLength": 160},
+        "target_node": {"type": "string", "minLength": 2, "maxLength": 160},
+        "issuer_principal_id": {"type": "string", "minLength": 2, "maxLength": 160},
+        "sequence": {"type": "integer", "minimum": 1},
+        "nonce": {"type": "string", "minLength": 24, "maxLength": 200},
+        "issued_at": {"type": "string", "format": "date-time"},
+        "not_before": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"},
+        "in_reply_to": {"type": ["string", "null"], "minLength": 2, "maxLength": 160},
+        "payload": {"type": "object", "maxProperties": 256}
+      },
+      "additionalProperties": false
+    },
+    "signature": {
+      "type": "object",
+      "required": ["schema", "algorithm", "assurance", "key_id", "purpose", "payload_sha256", "signed_at", "signature"],
+      "properties": {
+        "schema": {"const": "hapa.red-team.signature.v1"},
+        "algorithm": {"const": "ed25519"},
+        "assurance": {"const": "hapa-crypto-asymmetric-native-owner"},
+        "key_id": {"type": "string", "pattern": "^hapa-key:"},
+        "purpose": {"const": "hapa.red-team.federation-envelope.v2"},
+        "payload_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "signed_at": {"type": "string", "format": "date-time"},
+        "signature": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$comment": "Runtime validation additionally enforces TTL/skew, target match, node-principal binding, signature verification before replay mutation, forbidden authority fields and URLs, and a canary-only assessment-offer payload."
+}

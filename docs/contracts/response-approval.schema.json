@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.signed-response-approval.v1",
+  "title": "Human response proposal approval",
+  "type": "object",
+  "required": ["approval", "signature"],
+  "properties": {
+    "approval": {
+      "type": "object",
+      "required": ["schema", "approval_id", "proposal_id", "proposal_hash", "playbook_artifact_sha256", "scope_authority_hash", "risk_tier", "approver_principal_id", "decision", "issued_at", "expires_at", "nonce"],
+      "properties": {
+        "schema": {"const": "hapa.red-team.response-approval.v1"},
+        "approval_id": {"$ref": "#/$defs/id"},
+        "proposal_id": {"$ref": "#/$defs/id"},
+        "proposal_hash": {"$ref": "#/$defs/digest"},
+        "playbook_artifact_sha256": {"$ref": "#/$defs/digest"},
+        "scope_authority_hash": {"$ref": "#/$defs/digest"},
+        "risk_tier": {"enum": ["low", "moderate", "high", "critical"]},
+        "approver_principal_id": {"$ref": "#/$defs/id"},
+        "decision": {"enum": ["approve", "deny"]},
+        "issued_at": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"},
+        "nonce": {"$ref": "#/$defs/id"}
+      },
+      "additionalProperties": false
+    },
+    "signature": {"$ref": "#/$defs/signature"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{1,159}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "signature": {
+      "type": "object",
+      "required": ["schema", "algorithm", "assurance", "key_id", "purpose", "payload_sha256", "signed_at", "signature"],
+      "properties": {
+        "schema": {"const": "hapa.red-team.signature.v1"},
+        "algorithm": {"const": "ed25519"},
+        "assurance": {"const": "hapa-crypto-asymmetric-native-owner"},
+        "key_id": {"type": "string", "pattern": "^hapa-key:[a-f0-9]{32}$"},
+        "purpose": {"const": "hapa.red-team.response-approval.v1"},
+        "payload_sha256": {"$ref": "#/$defs/digest"},
+        "signed_at": {"type": "string", "format": "date-time"},
+        "signature": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  }
+}

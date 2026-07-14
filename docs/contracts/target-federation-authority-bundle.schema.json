@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.target-federation-authority-bundle.v1",
+  "title": "Target-signed canary capability, scope, and delegation bundle",
+  "type": "object",
+  "required": ["capability", "scope", "delegation"],
+  "properties": {
+    "capability": {"$ref": "#/$defs/signedCapability"},
+    "scope": {"$ref": "#/$defs/signedScope"},
+    "delegation": {"$ref": "#/$defs/signedDelegation"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{1,159}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "nonce": {"type": "string", "pattern": "^[A-Za-z0-9_-]{24,200}$"},
+    "budget": {
+      "type": "object",
+      "required": ["requests", "time_ms", "concurrency", "cost_minor"],
+      "properties": {
+        "requests": {"const": 1},
+        "time_ms": {"type": "integer", "minimum": 100, "maximum": 5000},
+        "concurrency": {"const": 1},
+        "cost_minor": {"const": 0}
+      },
+      "additionalProperties": false
+    },
+    "signature": {
+      "type": "object",
+      "required": ["schema", "algorithm", "assurance", "key_id", "purpose", "payload_sha256", "signed_at", "signature"],
+      "properties": {
+        "schema": {"const": "hapa.red-team.signature.v1"},
+        "algorithm": {"const": "ed25519"},
+        "assurance": {"const": "hapa-crypto-asymmetric-native-owner"},
+        "key_id": {"type": "string", "pattern": "^hapa-key:[a-f0-9]{32}$"},
+        "purpose": {"enum": ["hapa.red-team.target-canary-capability.v1", "hapa.red-team.target-canary-scope.v1", "hapa.red-team.target-canary-delegation.v1"]},
+        "payload_sha256": {"$ref": "#/$defs/digest"},
+        "signed_at": {"type": "string", "format": "date-time"},
+        "signature": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "capabilityDocument": {
+      "type": "object",
+      "required": [
+        "schema", "protocol_version", "capability_id", "target_node_id",
+        "authorizer_principal_id", "action", "card_id", "card_sha256",
+        "worker_artifact_sha256", "sandbox_profile_sha256", "allowed_stages",
+        "maximum_budget", "evidence_exchange", "raw_evidence_transfer",
+        "issued_at", "not_before", "expires_at", "nonce", "status"
+      ],
+      "properties": {
+        "schema": {"const": "hapa.red-team.target-canary-capability.v1"},
+        "protocol_version": {"const": "1.0"},
+        "capability_id": {"$ref": "#/$defs/id"},
+        "target_node_id": {"$ref": "#/$defs/id"},
+        "authorizer_principal_id": {"$ref": "#/$defs/id"},
+        "action": {"const": "sentinel_canary"},
+        "card_id": {"$ref": "#/$defs/id"},
+        "card_sha256": {"$ref": "#/$defs/digest"},
+        "worker_artifact_sha256": {"$ref": "#/$defs/digest"},
+        "sandbox_profile_sha256": {"$ref": "#/$defs/digest"},
+        "allowed_stages": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {"enum": ["heartbeat", "dry_run", "training_observation", "continuous_safe_canary"]}
+        },
+        "maximum_budget": {"$ref": "#/$defs/budget"},
+        "evidence_exchange": {"const": "encrypted_references_only"},
+        "raw_evidence_transfer": {"const": false},
+        "issued_at": {"type": "string", "format": "date-time"},
+        "not_before": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"},
+        "nonce": {"$ref": "#/$defs/nonce"},
+        "status": {"const": "active"}
+      },
+      "additionalProperties": false
+    },
+    "scopeDocument": {
+      "type": "object",
+      "required": [
+        "schema", "protocol_version", "scope_id", "target_node_id",
+        "authorizer_principal_id", "target_resource_id", "card_id", "card_sha256",
+        "maximum_stage", "impact_ceiling", "methods", "budget", "exclusions",
+        "evidence_policy", "policy_version", "maintenance_policy_id", "issued_at",
+        "not_before", "expires_at", "nonce", "status"
+      ],
+      "properties": {
+        "schema": {"const": "hapa.red-team.target-canary-scope.v1"},
+        "protocol_version": {"const": "1.0"},
+        "scope_id": {"$ref": "#/$defs/id"},
+        "target_node_id": {"$ref": "#/$defs/id"},
+        "authorizer_principal_id": {"$ref": "#/$defs/id"},
+        "target_resource_id": {"$ref": "#/$defs/id"},
+        "card_id": {"$ref": "#/$defs/id"},
+        "card_sha256": {"$ref": "#/$defs/digest"},
+        "maximum_stage": {"enum": ["heartbeat", "dry_run", "training_observation", "continuous_safe_canary"]},
+        "impact_ceiling": {"const": "passive"},
+        "methods": {"const": ["GET", "HEAD"]},
+        "budget": {"$ref": "#/$defs/budget"},
+        "exclusions": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"type": "string", "minLength": 1, "maxLength": 160}},
+        "evidence_policy": {
+          "type": "object",
+          "required": ["owner", "exchange", "raw_evidence_transfer"],
+          "properties": {
+            "owner": {"const": "target"},
+            "exchange": {"const": "encrypted_references_only"},
+            "raw_evidence_transfer": {"const": false}
+          },
+          "additionalProperties": false
+        },
+        "policy_version": {"$ref": "#/$defs/id"},
+        "maintenance_policy_id": {"$ref": "#/$defs/id"},
+        "issued_at": {"type": "string", "format": "date-time"},
+        "not_before": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"},
+        "nonce": {"$ref": "#/$defs/nonce"},
+        "status": {"const": "active"}
+      },
+      "additionalProperties": false
+    },
+    "delegationDocument": {
+      "type": "object",
+      "required": [
+        "schema", "protocol_version", "delegation_id", "target_node_id",
+        "authorizer_principal_id", "delegate_node_id", "delegate_principal_id",
+        "enrollment_id", "capability_id", "capability_sha256", "scope_id",
+        "scope_sha256", "maximum_stage", "continuous_safe_uses", "issued_at",
+        "not_before", "expires_at", "nonce", "status"
+      ],
+      "properties": {
+        "schema": {"const": "hapa.red-team.target-canary-delegation.v1"},
+        "protocol_version": {"const": "1.0"},
+        "delegation_id": {"$ref": "#/$defs/id"},
+        "target_node_id": {"$ref": "#/$defs/id"},
+        "authorizer_principal_id": {"$ref": "#/$defs/id"},
+        "delegate_node_id": {"$ref": "#/$defs/id"},
+        "delegate_principal_id": {"$ref": "#/$defs/id"},
+        "enrollment_id": {"$ref": "#/$defs/id"},
+        "capability_id": {"$ref": "#/$defs/id"},
+        "capability_sha256": {"$ref": "#/$defs/digest"},
+        "scope_id": {"$ref": "#/$defs/id"},
+        "scope_sha256": {"$ref": "#/$defs/digest"},
+        "maximum_stage": {"enum": ["heartbeat", "dry_run", "training_observation", "continuous_safe_canary"]},
+        "continuous_safe_uses": {"const": 1},
+        "issued_at": {"type": "string", "format": "date-time"},
+        "not_before": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"},
+        "nonce": {"$ref": "#/$defs/nonce"},
+        "status": {"const": "active"}
+      },
+      "additionalProperties": false
+    },
+    "signedCapability": {
+      "type": "object",
+      "required": ["document", "signature"],
+      "properties": {"document": {"$ref": "#/$defs/capabilityDocument"}, "signature": {"$ref": "#/$defs/signature"}},
+      "additionalProperties": false
+    },
+    "signedScope": {
+      "type": "object",
+      "required": ["document", "signature"],
+      "properties": {"document": {"$ref": "#/$defs/scopeDocument"}, "signature": {"$ref": "#/$defs/signature"}},
+      "additionalProperties": false
+    },
+    "signedDelegation": {
+      "type": "object",
+      "required": ["document", "signature"],
+      "properties": {"document": {"$ref": "#/$defs/delegationDocument"}, "signature": {"$ref": "#/$defs/signature"}},
+      "additionalProperties": false
+    }
+  },
+  "$comment": "Runtime validation requires each signature purpose to equal its document schema and cross-binds the full signed capability and scope digests into the delegation."
+}

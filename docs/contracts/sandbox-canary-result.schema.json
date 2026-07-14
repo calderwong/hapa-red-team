@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.sandbox-canary-result.v1",
+  "title": "Digest-pinned sandbox canary result",
+  "type": "object",
+  "required": [
+    "schema", "request_id", "action_id", "request_sha256",
+    "payload_sha256", "checks", "output"
+  ],
+  "properties": {
+    "schema": {"const": "hapa.red-team.sandbox-canary-result.v1"},
+    "request_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "action_id": {"const": "sentinel_canary"},
+    "request_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "payload_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "checks": {
+      "type": "object",
+      "required": [
+        "capabilities_empty", "home_absent", "network_denied",
+        "no_new_privileges", "non_root", "rootfs_read_only"
+      ],
+      "properties": {
+        "capabilities_empty": {"const": true},
+        "home_absent": {"const": true},
+        "network_denied": {"const": true},
+        "no_new_privileges": {"const": true},
+        "non_root": {"const": true},
+        "rootfs_read_only": {"const": true}
+      },
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "required": ["canary", "input_sha256", "remote_execution"],
+      "properties": {
+        "canary": {"const": "passed"},
+        "input_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "remote_execution": {"const": false}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$comment": "The host accepts this result only when both digests bind it to the exact canonical request and all six isolation checks are literal true. Output is bounded before JSON parsing."
+}

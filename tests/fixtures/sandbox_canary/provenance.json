@@ -1,0 +1,24 @@
+{
+  "schema": "hapa.red-team.sandbox-build-provenance.v1",
+  "builder": "docker-buildkit-local-offline",
+  "network": "none",
+  "pull": false,
+  "base_image": "node@sha256:16e22a550f3863206a3f701448c45f7912c6896a62de43add43bb9c86130c3e2",
+  "dockerfile": "Dockerfile",
+  "dockerfile_sha256": "8cef05012af8d255c415f0a1d583699b77549634ddf72782a062c288a8b39628",
+  "entrypoint_source": "sandbox-canary",
+  "entrypoint_source_sha256": "f32b5142257291162bc7ba6f0fd3039a9e44d27b56b00a3fcab65e9abec0343a",
+  "build_input_sbom": "build-inputs.cdx.json",
+  "build_input_sbom_sha256": "22dc4804adf40ce43db0125c72521428b0079e342b4175db3f107d21e4c754df",
+  "source_date_epoch": 0,
+  "rewrite_timestamp": true,
+  "result_image_id": "sha256:7ddb6d2bafc8bc225ab238bfad5317a21b79f5c29be3cfe542c9f51a94c042ed",
+  "result_oci_sha256": "ccffec88caf86dec6fd030ad4c21cc96e61950d8bd0238980706c5a2b5535dd9",
+  "repeated_build_identical": true,
+  "release_approved": false,
+  "native_owner_signed": false,
+  "limitations": [
+    "build-input inventory only; not a full OS package vulnerability scan",
+    "local proof is not a Hapa release approval"
+  ]
+}

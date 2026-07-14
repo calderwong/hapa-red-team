@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.authority-outbox-event.v1",
+  "title": "Sanitized transactional authority outbox event",
+  "type": "object",
+  "required": ["schema", "event_type", "aggregate_id", "payload"],
+  "properties": {
+    "schema": {"const": "hapa.red-team.authority-outbox-event.v1"},
+    "event_type": {
+      "enum": [
+        "scope_grant.registered",
+        "scope_grant.suspended",
+        "scope_grant.resumed",
+        "scope_grant.revoked",
+        "campaign_budget.reserved",
+        "campaign_budget.released",
+        "campaign_budget.expired"
+      ]
+    },
+    "aggregate_id": {"type": "string", "minLength": 2, "maxLength": 200},
+    "payload": {"type": "object", "minProperties": 1, "maxProperties": 32}
+  },
+  "additionalProperties": false,
+  "$comment": "The pending API wraps this event with its monotonically increasing sequence, deterministic outbox ID, and creation time. Acknowledgment requires the consuming event store's receipt ID. Raw signed grants, private keys, evidence, and raw idempotency keys are excluded."
+}

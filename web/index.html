@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#02040a">
+  <meta name="description" content="Hapa Red Team local-first defensive Watchtower">
+  <title>Hapa Red Team · Watchtower</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to workspace</a>
+  <div class="app-shell" data-app-state="loading">
+    <header class="topbar">
+      <a class="brand" href="#watchtower" aria-label="Hapa Red Team Watchtower home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span><strong>HAPA RED TEAM</strong><small>DEFENSIVE WATCHTOWER</small></span>
+      </a>
+      <div class="live-strip" aria-label="Watchtower status">
+        <span class="hapa-badge" id="connection-badge" data-intent="warning"><span aria-hidden="true">◌</span> CONNECTING</span>
+        <span class="top-readout"><b id="header-safe-runs">—</b><small>SAFE RUNS</small></span>
+        <span class="top-readout"><b id="header-open-findings">—</b><small>OPEN</small></span>
+        <span class="top-readout local-only"><b>LOCAL</b><small>BOUNDARY</small></span>
+      </div>
+      <button class="hapa-btn contrast-toggle" id="contrast-toggle" type="button" data-intent="ghost" aria-pressed="false" aria-label="Enable high contrast">
+        <span aria-hidden="true">◐</span><span>Contrast</span>
+      </button>
+      <button class="hapa-btn mobile-nav-toggle" id="mobile-nav-toggle" data-intent="ghost" aria-expanded="false" aria-controls="primary-nav">
+        <span aria-hidden="true">☰</span><span>Rooms</span>
+      </button>
+    </header>
+
+    <div class="console-shell">
+      <nav class="side-rail hapa-scroll" id="primary-nav" aria-label="Watchtower rooms">
+        <div class="rail-label">OPERATOR ROOMS</div>
+        <a class="nav-item" href="#watchtower" data-route="watchtower" aria-current="page"><span aria-hidden="true">⌾</span><b>Today</b><small>Posture &amp; changes</small></a>
+        <a class="nav-item" href="#inbox" data-route="inbox"><span aria-hidden="true">▣</span><b>Inbox</b><small>Actions needing you</small></a>
+        <a class="nav-item" href="#findings" data-route="findings"><span aria-hidden="true">◇</span><b>Cases</b><small>Evidence to resolution</small></a>
+        <a class="nav-item" href="#automation" data-route="automation"><span aria-hidden="true">⟳</span><b>Automation</b><small>Watch plans &amp; truth</small></a>
+        <a class="nav-item" href="#telemetry" data-route="telemetry"><span aria-hidden="true">⌁</span><b>Coverage &amp; Monitoring</b><small>Blind spots, SLOs &amp; alerts</small></a>
+        <a class="nav-item" href="#avatars" data-route="avatars"><span aria-hidden="true">◉</span><b>Squad</b><small>Memory &amp; XP</small></a>
+        <a class="nav-item" href="#rewards" data-route="rewards"><span aria-hidden="true">⬡</span><b>Rewards Chamber</b><small>Proposals &amp; receipts</small></a>
+        <a class="nav-item" href="#integrations" data-route="integrations"><span aria-hidden="true">⬢</span><b>Delivery Center</b><small>Connectors, queue &amp; receipts</small></a>
+        <details class="nav-more"><summary><span aria-hidden="true">＋</span><b>More</b><small>Mission, Cards &amp; help</small></summary>
+          <a class="nav-item" href="#mission" data-route="mission"><span aria-hidden="true">✦</span><b>Mission Composer</b><small>Scope &amp; guardrails</small></a>
+          <a class="nav-item" href="#training" data-route="training"><span aria-hidden="true">◎</span><b>Training guide</b><small>Resettable first watch</small></a>
+          <a class="nav-item" href="#cards" data-route="cards"><span aria-hidden="true">▱</span><b>Card Arsenal</b><small>Safe capabilities</small></a>
+          <a class="nav-item" href="#docs" data-route="docs"><span aria-hidden="true">≡</span><b>Field Manual</b><small>Rules &amp; API</small></a>
+        </details>
+        <div class="rail-boundary hapa-panel" data-variant="resting">
+          <span class="state-icon" aria-hidden="true">⌂</span>
+          <div><strong>LOCAL RANGE</strong><small>Loopback + fixtures only</small></div>
+        </div>
+        <p class="rail-motto">Always watching.<br>Never always attacking.</p>
+      </nav>
+
+      <main id="workspace" class="workspace hapa-scroll" tabindex="-1">
+        <div id="global-state" class="global-state hapa-panel" data-intent="warning" role="status" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <div><strong>Opening the local Watchtower…</strong><span>Loading registered targets and defensive records.</span></div>
+        </div>
+
+        <section class="route-view is-active" data-view="watchtower" aria-labelledby="watchtower-title">
+          <header class="view-head">
+            <div><span class="eyebrow">LOCAL DEFENSE / TODAY</span><h1 id="watchtower-title">Today</h1><p>Know what changed, what needs you, and whether the next safe watch is covered.</p></div>
+            <div class="view-actions">
+              <button class="hapa-btn" id="refresh-dashboard" type="button" data-intent="ghost"><span aria-hidden="true">↻</span> Refresh data</button>
+              <button class="hapa-btn" id="run-safe-watch" type="button" data-intent="primary" data-mutation><span aria-hidden="true">▶</span> Run safe watch now</button>
+            </div>
+          </header>
+
+          <div class="watch-receipt hapa-panel" id="watch-receipt-panel" data-intent="info" role="status" aria-live="polite" hidden>
+            <span aria-hidden="true">▱</span><div><strong id="watch-receipt-title">Manual watch receipt</strong><span id="watch-receipt-detail">The service receipt will appear here.</span></div><a class="hapa-btn" id="watch-receipt-link" href="#watchtower" data-intent="ghost" hidden>Open Run Card</a>
+          </div>
+
+          <div class="posture-band hapa-panel" data-variant="hot">
+            <div class="posture-orb" data-state="loading" aria-hidden="true"><span></span></div>
+            <div class="posture-copy"><span class="eyebrow">CURRENT POSTURE</span><h2 id="posture-title">Checking local watch posture</h2><p id="posture-detail">Loading manual-watch state and recent operation receipts.</p></div>
+            <div class="posture-readouts">
+              <div class="hapa-readout" data-intent="success"><b id="posture-healthy">—</b><span>healthy targets</span></div>
+              <div class="hapa-readout" data-intent="warning"><b id="posture-review">—</b><span>need review</span></div>
+              <div class="hapa-readout"><b id="posture-last-run">—</b><span>last safe run</span></div>
+            </div>
+          </div>
+
+          <div class="metric-grid" aria-label="Watchtower telemetry">
+            <article class="metric hapa-panel"><span class="metric-icon protocol" aria-hidden="true">⌁</span><span class="eyebrow">SAFE OBSERVATIONS</span><strong id="metric-runs">—</strong><small>completed runs</small></article>
+            <article class="metric hapa-panel"><span class="metric-icon danger" aria-hidden="true">!</span><span class="eyebrow">VERIFIED FINDINGS</span><strong id="metric-findings">—</strong><small>evidence-backed</small></article>
+            <article class="metric hapa-panel"><span class="metric-icon skill" aria-hidden="true">✓</span><span class="eyebrow">REPAIRS VALIDATED</span><strong id="metric-repairs">—</strong><small>passing retest</small></article>
+            <article class="metric hapa-panel"><span class="metric-icon avatar" aria-hidden="true">✦</span><span class="eyebrow">AVATAR XP</span><strong id="metric-xp">—</strong><small>earned from receipts</small></article>
+          </div>
+
+          <section class="hapa-panel command-center-strip" id="today-command-center" data-variant="notch" aria-labelledby="today-command-heading">
+            <header class="hapa-panel-head"><div><span class="eyebrow">COMMAND CENTER / SOURCE TRUTH</span><h2 id="today-command-heading">Today projection</h2></div><span class="count-chip" id="today-command-state">CHECKING SOURCES</span></header>
+            <div class="command-center-body" id="today-command-summary" aria-live="polite">
+              <div class="surface-state" data-state="loading"><span aria-hidden="true">◌</span><div><strong>Checking the Command Center projection…</strong><p>Freshness, changes, next watch, coverage gaps, SLO state, and source receipts will appear here.</p></div></div>
+            </div>
+          </section>
+
+          <section class="hapa-panel today-actions" data-variant="notch" aria-labelledby="today-actions-heading">
+            <header class="hapa-panel-head"><div><span class="eyebrow">CHANGED / NEEDS ACTION</span><h2 id="today-actions-heading">Operator brief</h2></div><a class="text-link" href="#inbox">Open Inbox</a></header>
+            <div id="today-action-list" class="action-brief" aria-live="polite"></div>
+          </section>
+
+          <div class="watch-grid">
+            <section class="hapa-panel target-panel" data-variant="notch" aria-labelledby="targets-heading">
+              <header class="hapa-panel-head"><div><span class="eyebrow">REGISTERED SCOPE</span><h2 id="targets-heading">Local targets</h2></div><span class="count-chip" id="target-count">0 TARGETS</span></header>
+              <div class="target-list hapa-scroll" id="target-list" aria-live="polite"></div>
+            </section>
+
+            <section class="hapa-panel run-panel" data-variant="notch" aria-labelledby="runs-heading">
+              <header class="hapa-panel-head"><div><span class="eyebrow">RECENT ACTIVITY</span><h2 id="runs-heading">Run ledger</h2></div><span class="count-chip" id="run-count">0 RUNS</span></header>
+              <div class="master-detail">
+                <div class="record-list hapa-scroll" id="run-list" role="listbox" aria-label="Recent red team runs"></div>
+                <aside class="record-inspector hapa-scroll" id="run-inspector" aria-live="polite" aria-label="Selected run details"></aside>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="route-view" data-view="inbox" aria-labelledby="inbox-title" hidden>
+          <header class="view-head"><div><span class="eyebrow">ATTENTION / RECEIPT-SAFE</span><h1 id="inbox-title">Inbox</h1><p>A prioritized view of visible records that need an operator. Unsupported acknowledgement, assignment, and snooze writes stay unavailable.</p></div><span class="hapa-badge" data-intent="info" id="inbox-count"><span aria-hidden="true">▣</span> 0 ITEMS</span></header>
+          <div class="truth-banner hapa-panel" id="inbox-contract-state" data-intent="info" role="status" aria-live="polite"><span class="truth-icon" aria-hidden="true">i</span><div><strong>Checking the Action Inbox contract…</strong><p>Workflow controls remain unavailable until this node advertises a write capability and the operator session carries the matching permission.</p></div></div>
+          <section class="hapa-panel" data-variant="notch" aria-labelledby="inbox-queue-heading"><header class="hapa-panel-head"><div><span class="eyebrow">ACTION QUEUE</span><h2 id="inbox-queue-heading">Needs attention</h2></div><label class="mini-filter"><span class="sr-only">Filter Inbox</span><select class="hapa-select" id="inbox-filter"><option value="all">All priorities</option><option value="critical">Critical and high</option><option value="watch">Watch operations</option><option value="case">Cases</option><option value="delivery">Delivery</option></select></label></header><div class="inbox-list" id="inbox-list"></div></section>
+        </section>
+
+        <section class="route-view" data-view="automation" aria-labelledby="automation-title" hidden>
+          <header class="view-head"><div><span class="eyebrow">SAFE WATCH / AUTOMATION</span><h1 id="automation-title">Automation</h1><p>See exactly what can run automatically, what remains manual, and why.</p></div><button class="hapa-btn" id="automation-run-once" type="button" data-intent="primary" data-mutation><span aria-hidden="true">▶</span> Run once now</button></header>
+          <div class="automation-status hapa-panel" id="automation-status" data-variant="hot" aria-live="polite"></div>
+          <div class="automation-grid">
+            <section class="hapa-panel" data-variant="notch" aria-labelledby="watch-plan-heading"><header class="hapa-panel-head"><div><span class="eyebrow">WATCH PLAN</span><h2 id="watch-plan-heading">Plan builder</h2></div><span class="count-chip" id="plan-contract-state">CHECKING CONTRACT</span></header>
+              <form id="watch-plan-form">
+                <fieldset class="plan-fields" id="plan-fields"><legend class="sr-only">Watch plan settings</legend>
+                  <label class="hapa-field"><span>Plan name</span><input class="hapa-input" id="plan-id" value="daily-training-watch" pattern="[a-z0-9][a-z0-9._-]{1,127}" maxlength="128" required></label>
+                  <label class="hapa-field"><span>Target</span><select class="hapa-select" id="plan-target" required></select></label>
+                  <label class="hapa-field"><span>Continuous-safe Card</span><select class="hapa-select" id="plan-card" required></select></label>
+                  <label class="hapa-field"><span>Exact Scope Grant</span><select class="hapa-select" id="plan-scope" required></select></label>
+                  <label class="hapa-field"><span>Cadence</span><select class="hapa-select" id="plan-cadence"><option value="300">Every 5 minutes</option><option value="900">Every 15 minutes</option><option value="3600">Hourly</option><option value="86400">Daily</option></select></label>
+                  <label class="hapa-field"><span>Jitter (seconds)</span><input class="hapa-input" id="plan-jitter" type="number" min="0" max="3600" value="10"></label>
+                  <label class="hapa-field"><span>Request budget</span><input class="hapa-input" id="plan-request-budget" type="number" min="1" max="100" value="1" required></label>
+                  <label class="hapa-field"><span>Time budget (seconds)</span><input class="hapa-input" id="plan-time-budget" type="number" min="0.1" max="3600" step="0.1" value="3" required></label>
+                  <label class="hapa-field"><span>Quiet hours begin (UTC)</span><input class="hapa-input" id="plan-quiet-start" type="time"></label>
+                  <label class="hapa-field"><span>Quiet hours end (UTC)</span><input class="hapa-input" id="plan-quiet-end" type="time"></label>
+                  <label class="hapa-field"><span>Maintenance begins (optional)</span><input class="hapa-input" id="plan-maintenance-start" type="datetime-local"></label>
+                  <label class="hapa-field"><span>Maintenance ends (optional)</span><input class="hapa-input" id="plan-maintenance-end" type="datetime-local"></label>
+                </fieldset>
+                <p class="form-note">Saving records the exact target, Card digest, Scope Grant snapshot, budgets, cadence, and UTC windows. It never launches a hidden daemon.</p>
+                <div class="form-actions"><button class="hapa-btn" id="plan-save-paused" type="submit" data-enable="false" data-mutation>Save paused</button><button class="hapa-btn" id="plan-save-resumed" type="submit" data-enable="true" data-intent="primary" data-mutation>Save &amp; resume</button></div>
+              </form>
+              <div id="watch-plan-list" class="coverage-list" aria-live="polite"></div>
+            </section>
+            <section class="hapa-panel" data-variant="notch" aria-labelledby="coverage-candidates-heading"><header class="hapa-panel-head"><div><span class="eyebrow">COVERAGE CANDIDATES</span><h2 id="coverage-candidates-heading">Registered targets</h2></div><span class="count-chip" id="automation-target-count">0 TARGETS</span></header><div id="automation-targets" class="coverage-list"></div></section>
+          </div>
+          <section class="hapa-panel" data-variant="notch" aria-labelledby="supervisor-heading"><header class="hapa-panel-head"><div><span class="eyebrow">WATCH SUPERVISOR</span><h2 id="supervisor-heading">Visible process control</h2></div><span class="count-chip" id="supervisor-state">UNKNOWN</span></header>
+            <p>No hidden daemon is ever installed. A persistent per-user service can be installed and enabled only by explicit consent in the CLI; this UI changes desired posture but cannot install or launch it.</p>
+            <div class="form-actions" id="supervisor-controls"><button class="hapa-btn" type="button" data-supervisor-action="start" data-mutation>Start / resume</button><button class="hapa-btn" type="button" data-supervisor-action="drain" data-mutation>Drain</button><button class="hapa-btn" type="button" data-supervisor-action="stop" data-mutation>Stop</button><button class="hapa-btn" type="button" data-supervisor-action="heartbeat" data-mutation>Heartbeat</button></div>
+            <div id="supervisor-receipts" class="coverage-list" aria-live="polite"></div>
+          </section>
+        </section>
+
+        <section class="route-view" data-view="telemetry" aria-labelledby="telemetry-title" hidden>
+          <header class="view-head"><div><span class="eyebrow">COVERAGE / MONITORING</span><h1 id="telemetry-title">Coverage &amp; Monitoring</h1><p>Telemetry shows which approved target-and-Card pairs are fresh, where the blind spots are, and which service objectives or alerts need attention.</p></div><span class="hapa-badge" data-intent="info" id="monitoring-overall-state"><span aria-hidden="true">⌁</span> CHECKING CONTRACTS</span></header>
+          <div class="truth-banner hapa-panel" data-intent="info"><span class="truth-icon" aria-hidden="true">≠</span><div><strong>Unknown is not healthy, and a recommendation is not authorization.</strong><p>This snapshot is not a historical trend. Missing samples render unknown; missing routes or source receipts render unavailable. Coverage planning is advisory only and never creates authority or queues work.</p></div></div>
+          <div class="telemetry-grid" id="telemetry-summary" aria-label="Visible ledger telemetry"></div>
+
+          <section class="hapa-panel coverage-center" data-variant="notch" aria-labelledby="coverage-matrix-heading">
+            <header class="hapa-panel-head"><div><span class="eyebrow">RT-18 / APPROVED TARGET × SAFE CARD</span><h2 id="coverage-matrix-heading">Coverage matrix</h2></div><div class="hapa-segmented coverage-range" id="coverage-range" role="radiogroup" aria-label="Coverage window"><button type="button" role="radio" aria-checked="true" data-coverage-window="3600" tabindex="0">1h</button><button type="button" role="radio" aria-checked="false" data-coverage-window="86400" tabindex="-1">24h</button><button type="button" role="radio" aria-checked="false" data-coverage-window="604800" tabindex="-1">7d</button><button type="button" role="radio" aria-checked="false" data-coverage-window="2592000" tabindex="-1">30d</button></div></header>
+            <div class="surface-state-slot" id="coverage-contract-state" aria-live="polite"></div>
+            <div class="coverage-readouts" id="coverage-readouts" aria-label="Coverage freshness totals"></div>
+            <div class="table-wrap hapa-scroll"><table class="hapa-table coverage-table"><thead><tr><th>Target / Card</th><th>Freshness</th><th>Last success</th><th>Blind spot</th><th id="coverage-window-heading">1h window</th><th>Owner / policy</th></tr></thead><tbody id="coverage-table"></tbody></table></div>
+          </section>
+
+          <div class="monitoring-grid">
+            <section class="hapa-panel" data-variant="notch" aria-labelledby="candidate-heading"><header class="hapa-panel-head"><div><span class="eyebrow">DISCOVERY / REVIEW GATE</span><h2 id="candidate-heading">Candidate inventory</h2></div><span class="count-chip" id="candidate-count">CHECKING</span></header><div id="candidate-list" class="coverage-list" aria-live="polite"></div></section>
+            <section class="hapa-panel" data-variant="notch" aria-labelledby="coverage-plan-heading"><header class="hapa-panel-head"><div><span class="eyebrow">ADVISORY / BUDGETED</span><h2 id="coverage-plan-heading">Risk planner</h2></div><span class="count-chip">NO AUTHORITY · NO WORK</span></header><div id="coverage-plan" class="coverage-list" aria-live="polite"></div></section>
+          </div>
+
+          <section class="hapa-panel monitoring-center" data-variant="notch" aria-labelledby="slo-heading"><header class="hapa-panel-head"><div><span class="eyebrow">RT-19 / VERSIONED OBJECTIVES</span><h2 id="slo-heading">Service objectives</h2></div><span class="count-chip" id="slo-count">CHECKING</span></header><div id="slo-list" class="slo-grid" aria-live="polite"></div></section>
+          <section class="hapa-panel monitoring-center" data-variant="notch" aria-labelledby="alert-heading"><header class="hapa-panel-head"><div><span class="eyebrow">ALERT LIFECYCLE / COMMUNICATION</span><h2 id="alert-heading">Active and recent alerts</h2></div><span class="count-chip" id="alert-count">CHECKING</span></header><div id="alert-list" class="alert-list" aria-live="polite"></div></section>
+        </section>
+
+        <section class="route-view" data-view="mission" aria-labelledby="mission-title" hidden>
+          <header class="view-head">
+            <div><span class="eyebrow">AUTHORIZED WORK / COMPOSE</span><h1 id="mission-title">Mission Composer</h1><p>Choose a registered target and see exactly what the mission may—and may not—do.</p></div>
+            <span class="hapa-badge" data-intent="success"><span aria-hidden="true">✓</span> FAIL-CLOSED</span>
+          </header>
+          <div class="composer-grid">
+            <form class="hapa-panel mission-form" data-variant="notch" id="mission-form">
+              <header class="hapa-panel-head"><div><span class="step-number">01</span><h2>Set the mission boundary</h2></div><span class="count-chip">LOCAL RELEASE</span></header>
+              <div class="field-grid">
+                <label class="hapa-field"><span>Mission name</span><input class="hapa-input" id="mission-name" name="name" value="Morning perimeter watch" maxlength="80" required><small>Plain language, 80 characters max.</small></label>
+                <label class="hapa-field"><span>Registered target</span><select class="hapa-select" id="mission-target" name="target_id" required></select><small>Only registered loopback targets appear here.</small></label>
+                <fieldset class="hapa-field span-2"><legend>Operating mode</legend><div class="hapa-segmented" id="mode-control" role="radiogroup" aria-label="Operating mode"><button type="button" role="radio" aria-checked="true" data-mode="observation">Observation</button><button type="button" role="radio" aria-checked="false" data-mode="simulation">Simulation</button><button type="button" role="radio" aria-checked="false" data-mode="validation">Validation</button></div><small id="mode-help">Read-only metadata checks. Safe for continuous watch.</small></fieldset>
+                <label class="hapa-field span-2"><span>Observation Card</span><select class="hapa-select" id="mission-card" name="card_id" required></select><small id="card-help">Only Cards permitted for the selected mode are offered.</small></label>
+                <label class="hapa-field"><span>Request budget</span><input class="hapa-input" id="mission-budget" name="request_budget" type="number" min="1" max="25" value="1" required><small id="mission-budget-help">Must cover the Card plan without exceeding the Scope Grant.</small></label>
+                <label class="hapa-field"><span>Time budget (seconds)</span><input class="hapa-input" id="mission-time" name="time_budget_seconds" type="number" min="0.1" max="60" step="0.1" value="3" required><small id="mission-time-help">The service rejects values outside the Scope Grant.</small></label>
+              </div>
+              <label class="confirm-row"><input type="checkbox" id="mission-confirm" required><span><strong>I confirm this local scope.</strong><small>The target, method, time, and impact shown in the preview are the complete authority for this run.</small></span></label>
+              <div class="form-actions"><button class="hapa-btn" type="reset" data-intent="ghost">Reset</button><button class="hapa-btn" type="submit" data-intent="primary" id="launch-mission" data-mutation><span aria-hidden="true">▶</span> Start safe run</button></div>
+            </form>
+
+            <aside class="guardrail-preview hapa-panel" data-variant="hot" aria-labelledby="guardrail-heading">
+              <header class="hapa-panel-head"><div><span class="step-number">02</span><h2 id="guardrail-heading">Plain-language guardrail</h2></div><span class="hapa-badge" data-intent="success"><span aria-hidden="true">✓</span> PREVIEW</span></header>
+              <p class="guardrail-lede" id="guardrail-summary">This mission will observe one registered local target.</p>
+              <dl class="guardrail-list">
+                <div><dt><span aria-hidden="true">✓</span> Allowed</dt><dd id="guardrail-allowed">Read public response metadata using the selected safe Card.</dd></div>
+                <div><dt><span aria-hidden="true">⊘</span> Never allowed</dt><dd>Exploit payloads, secret collection, public or LAN targets, arbitrary shell commands, and scope changes from target content.</dd></div>
+                <div><dt><span aria-hidden="true">⌁</span> Hard limits</dt><dd id="guardrail-limits">1 request · service-controlled execution · loopback only.</dd></div>
+                <div><dt><span aria-hidden="true">■</span> Prevention behavior</dt><dd>The mission is rejected on ambiguity, policy mismatch, budget mismatch, or an engaged War Room prevention state.</dd></div>
+                <div><dt><span aria-hidden="true">▱</span> Recorded as</dt><dd>A sanitized Run Card with evidence hashes. Raw response bodies and secrets never enter shareable Cards.</dd></div>
+              </dl>
+              <div class="scope-seal"><span aria-hidden="true">⌂</span><div><strong>Local authority only</strong><small id="guardrail-target">Training Range · 127.0.0.1</small></div></div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="route-view" data-view="findings" aria-labelledby="findings-title" hidden>
+          <header class="view-head">
+            <div><span class="eyebrow">CASEWORK / REMEDIATION</span><h1 id="findings-title">Cases</h1><p>Read the complete security story from authorized observation through repair, retest, memory, XP, and reward.</p></div>
+            <span class="hapa-badge" data-intent="warning" id="finding-open-count"><span aria-hidden="true">◇</span> 0 OPEN</span>
+          </header>
+          <div class="truth-banner hapa-panel" id="case-truth-state" data-intent="info" role="status" aria-live="polite"><span class="truth-icon" aria-hidden="true">i</span><div><strong>Checking the first-class Case projection…</strong><p>Until source and receipt chains are verified, this room labels any visible-record correlation as incomplete.</p></div></div>
+          <div class="collection-console">
+            <section class="hapa-panel collection-pane" data-variant="notch">
+              <header class="hapa-panel-head"><div><span class="eyebrow">FINDING CARDS</span><h2>Evidence queue</h2></div><label class="mini-filter"><span class="sr-only">Filter findings</span><select class="hapa-select" id="finding-filter"><option value="all">All states</option><option value="unverified">Unverified</option><option value="verified">Verified</option><option value="repairing">Repairing</option><option value="resolved">Resolved</option><option value="disputed">Disputed</option><option value="reopened">Reopened</option></select></label></header>
+              <div class="finding-grid hapa-scroll" id="finding-list" role="listbox" aria-label="Findings"></div>
+            </section>
+            <aside class="hapa-panel detail-pane hapa-scroll" id="finding-inspector" data-variant="hot" aria-live="polite" aria-label="Selected finding and repair loop"></aside>
+          </div>
+        </section>
+
+        <section class="route-view" data-view="avatars" aria-labelledby="avatars-title" hidden>
+          <header class="view-head">
+            <div><span class="eyebrow">MEMORY / STEWARDSHIP</span><h1 id="avatars-title">Squad</h1><p>Every contribution stays attributable; only receipt-backed events become XP or promoted memory.</p></div>
+            <span class="hapa-badge" data-intent="info"><span aria-hidden="true">◉</span> APPEND-ONLY</span>
+          </header>
+          <div class="learning-trust-summary" id="learning-trust-summary" aria-live="polite"></div>
+          <div class="avatar-layout">
+            <section class="avatar-roster" id="avatar-list" aria-label="Red Team avatars"></section>
+            <section class="hapa-panel chronicle-panel" data-variant="notch">
+              <header class="hapa-panel-head"><div><span class="eyebrow">SELECTED AVATAR</span><h2 id="chronicle-title">Chronicle</h2></div><span class="count-chip" id="chronicle-count">0 EVENTS</span></header>
+              <div id="avatar-inspector"></div>
+              <ol class="chronicle hapa-scroll" id="chronicle-list"></ol>
+            </section>
+          </div>
+        </section>
+
+        <section class="route-view" data-view="rewards" aria-labelledby="rewards-title" hidden>
+          <header class="view-head">
+            <div><span class="eyebrow">HAPA BANK / TRUTH LEDGER</span><h1 id="rewards-title">Rewards Chamber</h1><p>Proposals are visible here. Money is never called paid without an immutable Hapa Bank receipt.</p></div>
+            <span class="hapa-badge" data-intent="warning"><span aria-hidden="true">!</span> SETTLEMENT UNAVAILABLE</span>
+          </header>
+          <div class="truth-banner hapa-panel" data-intent="warning">
+            <span class="truth-icon" aria-hidden="true">≠</span><div><strong>Proposed is not paid.</strong><p>The current Hapa Bank integration is read-only. Approved proposals remain awaiting settlement until a receipt-producing Bank contract exists.</p></div>
+          </div>
+          <div class="bank-capability hapa-panel" id="bank-capability" data-variant="notch" aria-live="polite"></div>
+          <div class="reward-summary">
+            <article class="hapa-readout"><b id="reward-proposed-total">—</b><span>funds proposed</span></article>
+            <article class="hapa-readout" data-intent="warning"><b id="reward-awaiting-total">—</b><span>awaiting settlement</span></article>
+            <article class="hapa-readout" data-intent="success"><b id="reward-paid-total">—</b><span>paid with receipts</span></article>
+          </div>
+          <section class="hapa-panel" data-variant="notch" aria-labelledby="reward-dossier-title">
+            <header class="hapa-panel-head"><div><span class="eyebrow">ELIGIBILITY / ANTI-ABUSE</span><h2 id="reward-dossier-title">Reward Trust Dossiers</h2></div><span class="count-chip">GATES + RECEIPTS</span></header>
+            <p class="panel-intro">See duplicate and campaign caps, cross-node similarity, severity justification, separation of duties, approval thresholds, regression, and the exact Bank proof needed before payment.</p>
+            <div class="surface-state-slot" id="reward-trust-state" aria-live="polite"></div>
+            <div class="reward-dossier-list" id="reward-dossier-list" aria-live="polite"></div>
+          </section>
+          <section class="hapa-panel" data-variant="notch">
+            <header class="hapa-panel-head"><div><span class="eyebrow">REWARD PROPOSALS</span><h2>Bank handoff ledger</h2></div><span class="count-chip" id="reward-count">0 RECORDS</span></header>
+            <div class="table-wrap hapa-scroll"><table class="hapa-table"><thead><tr><th>Proposal</th><th>Finding</th><th>Avatar</th><th>Amount</th><th>Status</th><th>Bank proof</th><th>Approval</th></tr></thead><tbody id="reward-table"></tbody></table></div>
+          </section>
+        </section>
+
+        <section class="route-view" data-view="integrations" aria-labelledby="integrations-title" hidden>
+          <header class="view-head"><div><span class="eyebrow">DELIVERY / INTEGRATIONS / OWNERSHIP</span><h1 id="integrations-title">Delivery Center</h1><p>Integrations are visible as local handoffs, retries, quarantines, and owner receipts. A local operator action never counts as remote delivery.</p></div><span class="hapa-badge" data-intent="info"><span aria-hidden="true">⬢</span> RECEIPT-FIRST</span></header>
+          <div class="integration-grid" id="integration-grid"></div>
+          <section class="hapa-panel delivery-shell" data-variant="notch" aria-labelledby="delivery-queue-heading"><header class="hapa-panel-head"><div><span class="eyebrow">RT-22 / DURABLE OUTBOX</span><h2 id="delivery-queue-heading">Delivery queue</h2></div><span class="count-chip" id="delivery-count">CHECKING CONTRACT</span></header>
+            <div class="surface-state-slot" id="delivery-contract-state" aria-live="polite"></div>
+            <div class="delivery-console">
+              <div class="delivery-list hapa-scroll" id="delivery-list" role="listbox" aria-label="Delivery records"></div>
+              <aside class="delivery-inspector hapa-scroll" id="delivery-inspector" aria-live="polite" aria-label="Selected delivery details"></aside>
+            </div>
+          </section>
+          <section class="hapa-panel delivery-shell" data-variant="notch" aria-labelledby="connector-heading"><header class="hapa-panel-head"><div><span class="eyebrow">CONNECTOR OWNERSHIP</span><h2 id="connector-heading">Opt-in connector contracts</h2></div><span class="count-chip">DISABLED BY DEFAULT</span></header><div id="delivery-connectors" class="connector-list" aria-live="polite"></div></section>
+        </section>
+
+        <section class="route-view" data-view="training" aria-labelledby="training-title" hidden>
+          <header class="view-head"><div><span class="eyebrow">GUIDED / RESETTABLE</span><h1 id="training-title">First Watch Training</h1><p>Learn the safe workflow against the deterministic local Training Range. Guide progress is browser-local and never presented as a security receipt.</p></div><button class="hapa-btn" id="reset-training" type="button" data-intent="ghost">Reset guide</button></header>
+          <div class="training-grid"><section class="hapa-panel" data-variant="hot"><header class="hapa-panel-head"><div><span class="eyebrow">READINESS</span><h2>Five-minute safe path</h2></div><span class="count-chip" id="training-progress">0 / 4</span></header><ol class="training-steps" id="training-steps"></ol></section><aside class="hapa-panel training-coach" data-variant="notch"><span class="avatar-sigil" aria-hidden="true">V</span><span class="record-kicker">VIGIL SCOUT · COACH</span><h2 id="training-coach-title">Confirm the local range</h2><p id="training-coach-detail">The guide will verify that the deterministic Training Range, exact Scope Grant, and safe observation Card are visible.</p><div class="button-row"><button class="hapa-btn" id="training-next" type="button" data-intent="primary">Check readiness</button><a class="hapa-btn" href="#docs" data-intent="ghost">Open safety manual</a></div><p class="provenance">Guide progress: this browser session only · Security truth: node API receipts only.</p></aside></div>
+        </section>
+
+        <section class="route-view" data-view="cards" aria-labelledby="cards-title" hidden>
+          <header class="view-head">
+            <div><span class="eyebrow">CAPABILITY / SAFE DECK</span><h1 id="cards-title">Card Arsenal</h1><p>Inspectable security capabilities with mode, impact, and continuous-watch eligibility up front.</p></div>
+            <span class="hapa-badge" data-intent="success"><span aria-hidden="true">✓</span> NON-INVASIVE DECK</span>
+          </header>
+          <div class="card-library" id="card-library"></div>
+        </section>
+
+        <section class="route-view" data-view="docs" aria-labelledby="docs-title" hidden>
+          <header class="view-head">
+            <div><span class="eyebrow">IN-APP DOCUMENTATION</span><h1 id="docs-title">Field Manual</h1><p>Understand the safety boundary, record model, and matching UI/API/CLI commands.</p></div>
+            <span class="hapa-badge" data-intent="info"><span aria-hidden="true">≡</span> LOCAL DOCS</span>
+          </header>
+          <div class="docs-console">
+            <nav class="docs-nav hapa-panel" aria-label="Field manual chapters">
+              <button class="docs-tab" aria-pressed="true" data-doc="start">Quick start</button>
+              <button class="docs-tab" aria-pressed="false" data-doc="safety">Rules of engagement</button>
+              <button class="docs-tab" aria-pressed="false" data-doc="records">Cards &amp; memory</button>
+              <button class="docs-tab" aria-pressed="false" data-doc="parity">UI · API · CLI</button>
+              <button class="docs-tab" aria-pressed="false" data-doc="federation">Node-to-node future</button>
+            </nav>
+            <article class="docs-body hapa-panel hapa-scroll" id="docs-body" data-variant="notch" tabindex="0"></article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <aside class="war-room" id="war-room" data-kill-state="ready" aria-label="War Room emergency control">
+      <div class="war-room-status"><span class="war-glyph" aria-hidden="true">■</span><div><span class="eyebrow">WAR ROOM</span><strong id="kill-state-label">Run prevention ready</strong></div></div>
+      <button class="kill-button" id="kill-button" type="button" data-mutation><span aria-hidden="true">■</span><span>ENGAGE RUN PREVENTION</span></button>
+    </aside>
+
+    <div class="hapa-toasts" id="toasts" role="status" aria-live="polite" aria-atomic="true"></div>
+  </div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

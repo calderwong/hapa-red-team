@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.signed-scope-grant-envelope.v2",
+  "title": "Signed passive Scope Grant v2",
+  "type": "object",
+  "required": ["grant", "signature"],
+  "properties": {
+    "grant": {
+      "type": "object",
+      "required": [
+        "schema", "grant_id", "issuer_principal_id", "target_ids",
+        "permitted_destinations", "card_digests", "modes", "methods",
+        "impact_ceiling", "exclusions", "budgets", "evidence_policy",
+        "issued_at", "starts_at", "expires_at", "nonce", "policy_version", "status"
+      ],
+      "properties": {
+        "schema": {"const": "hapa.red-team.signed-scope-grant.v2"},
+        "grant_id": {"type": "string", "minLength": 2, "maxLength": 160},
+        "issuer_principal_id": {"type": "string", "minLength": 2, "maxLength": 160},
+        "target_ids": {"type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": {"type": "string", "minLength": 2, "maxLength": 160}},
+        "permitted_destinations": {"type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": {"type": "string"}},
+        "card_digests": {"type": "object", "minProperties": 1, "maxProperties": 128, "additionalProperties": {"type": "string", "pattern": "^[a-f0-9]{64}$"}},
+        "modes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["observation", "simulation", "validation"]}},
+        "methods": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["GET", "HEAD"]}},
+        "impact_ceiling": {"const": "passive"},
+        "exclusions": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 160}},
+        "budgets": {
+          "type": "object",
+          "required": ["requests", "response_bytes", "time_ms", "cost_minor", "concurrency"],
+          "properties": {
+            "requests": {"type": "integer", "minimum": 1, "maximum": 1000000},
+            "response_bytes": {"type": "integer", "minimum": 0, "maximum": 1073741824},
+            "time_ms": {"type": "integer", "minimum": 100, "maximum": 604800000},
+            "cost_minor": {"type": "integer", "minimum": 0, "maximum": 1000000000},
+            "concurrency": {"type": "integer", "minimum": 1, "maximum": 64}
+          },
+          "additionalProperties": false
+        },
+        "evidence_policy": {
+          "type": "object",
+          "required": ["visibility", "retention_days", "raw_body"],
+          "properties": {
+            "visibility": {"enum": ["local", "target-owner", "private-team"]},
+            "retention_days": {"type": "integer", "minimum": 1, "maximum": 3650},
+            "raw_body": {"const": false}
+          },
+          "additionalProperties": false
+        },
+        "issued_at": {"type": "string", "format": "date-time"},
+        "starts_at": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"},
+        "nonce": {"type": "string", "minLength": 24, "maxLength": 200},
+        "policy_version": {"type": "string", "minLength": 1, "maxLength": 160},
+        "status": {"const": "active"}
+      },
+      "additionalProperties": false
+    },
+    "signature": {"$ref": "#/$defs/signature"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "signature": {
+      "type": "object",
+      "required": ["schema", "algorithm", "assurance", "key_id", "purpose", "payload_sha256", "signed_at", "signature"],
+      "properties": {
+        "schema": {"const": "hapa.red-team.signature.v1"},
+        "algorithm": {"type": "string", "minLength": 1},
+        "assurance": {"type": "string", "minLength": 1},
+        "key_id": {"type": "string", "minLength": 1},
+        "purpose": {"const": "hapa.red-team.scope-grant.v2"},
+        "payload_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "signed_at": {"type": "string", "format": "date-time"},
+        "signature": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.signed-response-authority-decision.v1",
+  "title": "Target-local signed response authority decision",
+  "type": "object",
+  "required": ["decision", "signature"],
+  "properties": {
+    "decision": {
+      "type": "object",
+      "required": [
+        "schema", "decision_id", "authority_principal_id", "allowed",
+        "proposal_id", "proposal_hash", "target_id",
+        "scope_grant_id", "scope_authority_hash", "policy_decision_id",
+        "policy_decision_hash", "precondition_snapshot_hash", "permitted_effects_hash",
+        "operation", "issued_at", "expires_at", "nonce", "prevention_active",
+        "maintenance_allowed", "remaining_effects", "remaining_duration_ms", "reason_code"
+      ],
+      "properties": {
+        "schema": {"const": "hapa.red-team.response-authority-decision.v1"},
+        "decision_id": {"$ref": "#/$defs/id"},
+        "authority_principal_id": {"$ref": "#/$defs/id"},
+        "allowed": {"type": "boolean"},
+        "proposal_id": {"$ref": "#/$defs/id"},
+        "proposal_hash": {"$ref": "#/$defs/digest"},
+        "target_id": {"$ref": "#/$defs/id"},
+        "scope_grant_id": {"$ref": "#/$defs/id"},
+        "scope_authority_hash": {"$ref": "#/$defs/digest"},
+        "policy_decision_id": {"$ref": "#/$defs/id"},
+        "policy_decision_hash": {"$ref": "#/$defs/digest"},
+        "precondition_snapshot_hash": {"$ref": "#/$defs/digest"},
+        "permitted_effects_hash": {"$ref": "#/$defs/digest"},
+        "operation": {"enum": ["apply", "rollback"]},
+        "issued_at": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"},
+        "nonce": {"$ref": "#/$defs/id"},
+        "prevention_active": {"type": "boolean"},
+        "maintenance_allowed": {"type": "boolean"},
+        "remaining_effects": {"type": "integer", "minimum": 0},
+        "remaining_duration_ms": {"type": "integer", "minimum": 0},
+        "reason_code": {"$ref": "#/$defs/id"}
+      },
+      "additionalProperties": false
+    },
+    "signature": {"$ref": "#/$defs/signature"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{1,159}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "signature": {
+      "type": "object",
+      "required": ["schema", "algorithm", "assurance", "key_id", "purpose", "payload_sha256", "signed_at", "signature"],
+      "properties": {
+        "schema": {"const": "hapa.red-team.signature.v1"},
+        "algorithm": {"const": "ed25519"},
+        "assurance": {"const": "hapa-crypto-asymmetric-native-owner"},
+        "key_id": {"type": "string", "pattern": "^hapa-key:[a-f0-9]{32}$"},
+        "purpose": {"const": "hapa.red-team.response-authority-decision.v1"},
+        "payload_sha256": {"$ref": "#/$defs/digest"},
+        "signed_at": {"type": "string", "format": "date-time"},
+        "signature": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  },
+  "$comment": "The target-side scope and policy owner signs this short-lived decision. A coordinator assertion is not authority."
+}

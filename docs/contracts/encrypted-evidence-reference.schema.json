@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.encrypted-evidence-reference.v1",
+  "title": "Target-owned encrypted evidence reference",
+  "type": "object",
+  "required": [
+    "schema", "reference_id", "owner_node_id", "vault_id", "content_id",
+    "manifest_sha256", "ciphertext_sha256", "checkpoint_sha256", "key_handle",
+    "encryption_assurance", "retention_expires_at", "disclosure",
+    "access_requires_separate_authorization", "raw_evidence_included"
+  ],
+  "properties": {
+    "schema": {"const": "hapa.red-team.encrypted-evidence-reference.v1"},
+    "reference_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{1,159}$"},
+    "owner_node_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{1,159}$"},
+    "vault_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{1,159}$"},
+    "content_id": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+    "manifest_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "ciphertext_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "checkpoint_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "key_handle": {"type": "string", "pattern": "^hapa-key:[a-f0-9]{32}$"},
+    "encryption_assurance": {"const": "hapa-evidence-aead-native-owner"},
+    "retention_expires_at": {"type": "string", "format": "date-time"},
+    "disclosure": {"const": "reference_only"},
+    "access_requires_separate_authorization": {"const": true},
+    "raw_evidence_included": {"const": false}
+  },
+  "additionalProperties": false,
+  "$comment": "Contains no locator, ciphertext, plaintext, credential, token, URL, or transfer authority. Dereference requires a separate target-owned authorization path."
+}

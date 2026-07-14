@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.experience-event.v1",
+  "type": "object",
+  "required": [
+    "schema", "event_id", "avatar_id", "track", "delta", "reason",
+    "run_id", "occurred_at", "status", "action", "category", "formula",
+    "policy_version", "source", "verified_principal", "receipt_details",
+    "zero_award_reason", "reversal", "effective_delta"
+  ],
+  "properties": {
+    "schema": {"const": "hapa.red-team.experience-event.v1"},
+    "event_id": {"type": "string"},
+    "avatar_id": {"type": "string"},
+    "track": {"enum": ["recon", "validation", "repair", "stewardship"]},
+    "delta": {"type": "integer"},
+    "reason": {"type": "string"},
+    "run_id": {"type": "string"},
+    "finding_id": {"type": ["string", "null"]},
+    "occurred_at": {"type": "string", "format": "date-time"},
+    "status": {"enum": ["active", "reversed", "disputed"]}
+    ,"action": {"type": "string"}
+    ,"formula": {"type": "object"}
+    ,"policy_version": {"type": "string"}
+    ,"source": {"type": "object"}
+    ,"verified_principal": {"type": "object"}
+    ,"receipt_details": {"type": "object"}
+    ,"zero_award_reason": {"type": ["string", "null"]}
+    ,"reversal": {"type": ["object", "null"]}
+    ,"effective_delta": {"type": "integer"}
+    ,"id": {"type": "string"}
+    ,"amount": {"type": "integer"}
+    ,"category": {"enum": ["recon", "validation", "repair", "stewardship"]}
+    ,"idempotency_key": {"type": "string"}
+    ,"awarded_at": {"type": "string", "format": "date-time"}
+    ,"created_at": {"type": "string", "format": "date-time"}
+    ,"receipt": {"type": "string"}
+    ,"actor_attribution": {"type": "object"}
+  },
+  "additionalProperties": false
+}

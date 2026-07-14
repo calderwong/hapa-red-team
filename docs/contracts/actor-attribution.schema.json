@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.actor-attribution.v1",
+  "type": "object",
+  "required": [
+    "schema", "attribution_id", "receipt_id", "stage", "avatar_id",
+    "principal_verified", "permission", "resource_id", "verification_mode",
+    "native_owner_verified", "production_eligible", "federation_eligible",
+    "reward_funding_eligible", "recorded_at"
+  ],
+  "properties": {
+    "schema": {"const": "hapa.red-team.actor-attribution.v1"},
+    "attribution_id": {"type": "string"},
+    "receipt_id": {"type": "string"},
+    "stage": {"enum": ["discover", "verify", "resolve", "retest", "approve"]},
+    "avatar_id": {"type": "string"},
+    "principal_id": {"type": ["string", "null"]},
+    "principal_kind": {"type": ["string", "null"]},
+    "principal_verified": {"type": "boolean"},
+    "transport_principal_id": {"type": ["string", "null"]},
+    "action_id": {"type": ["string", "null"]},
+    "key_id": {"type": ["string", "null"]},
+    "signature_algorithm": {"type": ["string", "null"]},
+    "signature_assurance": {"type": ["string", "null"]},
+    "signature_payload_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "signature_envelope_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "permission": {"type": "string"},
+    "resource_id": {"type": "string"},
+    "verification_mode": {"type": "string"},
+    "actor_operation_id": {"type": ["string", "null"]},
+    "delegation_id": {"type": "string"},
+    "delegation_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "job_binding_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "native_owner_verified": {"type": "boolean"},
+    "production_eligible": {"type": "boolean"},
+    "federation_eligible": {"type": "boolean"},
+    "reward_funding_eligible": {"type": "boolean"},
+    "recorded_at": {"type": "string", "format": "date-time"}
+  },
+  "additionalProperties": false
+}

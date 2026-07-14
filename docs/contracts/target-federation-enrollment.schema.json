@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.target-mutual-peer-enrollment.v1",
+  "title": "Mutual pinned target federation enrollment",
+  "type": "object",
+  "required": ["proposal", "acceptance"],
+  "properties": {
+    "proposal": {
+      "type": "object",
+      "required": ["document", "signature"],
+      "properties": {
+        "document": {"$ref": "#/$defs/proposalDocument"},
+        "signature": {"$ref": "#/$defs/proposalSignature"}
+      },
+      "additionalProperties": false
+    },
+    "acceptance": {
+      "type": "object",
+      "required": ["document", "signature"],
+      "properties": {
+        "document": {"$ref": "#/$defs/acceptanceDocument"},
+        "signature": {"$ref": "#/$defs/acceptanceSignature"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{1,159}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "nonce": {"type": "string", "pattern": "^[A-Za-z0-9_-]{24,200}$"},
+    "keyHandle": {"type": "string", "pattern": "^hapa-key:[a-f0-9]{32}$"},
+    "proposalDocument": {
+      "type": "object",
+      "required": [
+        "schema", "protocol_version", "enrollment_id", "local_node_id",
+        "local_authorizer_principal_id", "peer_node_id", "peer_principal_id",
+        "peer_key_ids", "peer_transport_spki_sha256", "rotation_epoch",
+        "previous_enrollment_sha256", "issued_at", "not_before", "expires_at",
+        "nonce", "status"
+      ],
+      "properties": {
+        "schema": {"const": "hapa.red-team.target-peer-enrollment.v1"},
+        "protocol_version": {"const": "1.0"},
+        "enrollment_id": {"$ref": "#/$defs/id"},
+        "local_node_id": {"$ref": "#/$defs/id"},
+        "local_authorizer_principal_id": {"$ref": "#/$defs/id"},
+        "peer_node_id": {"$ref": "#/$defs/id"},
+        "peer_principal_id": {"$ref": "#/$defs/id"},
+        "peer_key_ids": {"type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true, "items": {"$ref": "#/$defs/keyHandle"}},
+        "peer_transport_spki_sha256": {"$ref": "#/$defs/digest"},
+        "rotation_epoch": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+        "previous_enrollment_sha256": {"anyOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+        "issued_at": {"type": "string", "format": "date-time"},
+        "not_before": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"},
+        "nonce": {"$ref": "#/$defs/nonce"},
+        "status": {"const": "active"}
+      },
+      "additionalProperties": false
+    },
+    "acceptanceDocument": {
+      "type": "object",
+      "required": [
+        "schema", "protocol_version", "acceptance_id", "enrollment_id",
+        "enrollment_proposal_sha256", "issuer_node_id", "issuer_principal_id",
+        "target_node_id", "peer_key_ids", "peer_transport_spki_sha256",
+        "issued_at", "not_before", "expires_at", "nonce", "status"
+      ],
+      "properties": {
+        "schema": {"const": "hapa.red-team.target-peer-enrollment-acceptance.v1"},
+        "protocol_version": {"const": "1.0"},
+        "acceptance_id": {"$ref": "#/$defs/id"},
+        "enrollment_id": {"$ref": "#/$defs/id"},
+        "enrollment_proposal_sha256": {"$ref": "#/$defs/digest"},
+        "issuer_node_id": {"$ref": "#/$defs/id"},
+        "issuer_principal_id": {"$ref": "#/$defs/id"},
+        "target_node_id": {"$ref": "#/$defs/id"},
+        "peer_key_ids": {"type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true, "items": {"$ref": "#/$defs/keyHandle"}},
+        "peer_transport_spki_sha256": {"$ref": "#/$defs/digest"},
+        "issued_at": {"type": "string", "format": "date-time"},
+        "not_before": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"},
+        "nonce": {"$ref": "#/$defs/nonce"},
+        "status": {"const": "active"}
+      },
+      "additionalProperties": false
+    },
+    "signatureBase": {
+      "type": "object",
+      "required": ["schema", "algorithm", "assurance", "key_id", "purpose", "payload_sha256", "signed_at", "signature"],
+      "properties": {
+        "schema": {"const": "hapa.red-team.signature.v1"},
+        "algorithm": {"const": "ed25519"},
+        "assurance": {"const": "hapa-crypto-asymmetric-native-owner"},
+        "key_id": {"$ref": "#/$defs/keyHandle"},
+        "purpose": {"type": "string"},
+        "payload_sha256": {"$ref": "#/$defs/digest"},
+        "signed_at": {"type": "string", "format": "date-time"},
+        "signature": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "proposalSignature": {
+      "allOf": [
+        {"$ref": "#/$defs/signatureBase"},
+        {"properties": {"purpose": {"const": "hapa.red-team.target-peer-enrollment.v1"}}}
+      ]
+    },
+    "acceptanceSignature": {
+      "allOf": [
+        {"$ref": "#/$defs/signatureBase"},
+        {"properties": {"purpose": {"const": "hapa.red-team.target-peer-enrollment-acceptance.v1"}}}
+      ]
+    }
+  },
+  "$comment": "The target signs the proposal; the peer signs an acceptance bound to the full signed-proposal digest. Runtime rules require matching pins, current roles, monotonic rotation ancestry, and fresh mTLS channel binding."
+}

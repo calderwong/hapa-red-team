@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.red-team.target-federation-control-envelope.v1",
+  "title": "Signed target federation cancellation or revocation",
+  "type": "object",
+  "required": ["document", "signature"],
+  "properties": {
+    "document": {
+      "type": "object",
+      "required": [
+        "schema", "protocol_version", "control_id", "action", "subject_type",
+        "subject_id", "issuer_node_id", "issuer_principal_id", "target_node_id",
+        "reason_code", "issued_at", "not_before", "expires_at", "nonce"
+      ],
+      "properties": {
+        "schema": {"const": "hapa.red-team.target-federation-control.v1"},
+        "protocol_version": {"const": "1.0"},
+        "control_id": {"$ref": "#/$defs/id"},
+        "action": {"enum": ["cancel_offer", "revoke_delegation", "revoke_enrollment"]},
+        "subject_type": {"enum": ["offer", "delegation", "enrollment"]},
+        "subject_id": {"$ref": "#/$defs/id"},
+        "issuer_node_id": {"$ref": "#/$defs/id"},
+        "issuer_principal_id": {"$ref": "#/$defs/id"},
+        "target_node_id": {"$ref": "#/$defs/id"},
+        "reason_code": {"$ref": "#/$defs/id"},
+        "issued_at": {"type": "string", "format": "date-time"},
+        "not_before": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"},
+        "nonce": {"type": "string", "pattern": "^[A-Za-z0-9_-]{24,200}$"}
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {"if": {"properties": {"action": {"const": "cancel_offer"}}}, "then": {"properties": {"subject_type": {"const": "offer"}}}},
+        {"if": {"properties": {"action": {"const": "revoke_delegation"}}}, "then": {"properties": {"subject_type": {"const": "delegation"}}}},
+        {"if": {"properties": {"action": {"const": "revoke_enrollment"}}}, "then": {"properties": {"subject_type": {"const": "enrollment"}}}}
+      ]
+    },
+    "signature": {"$ref": "#/$defs/signature"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{1,159}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "signature": {
+      "type": "object",
+      "required": ["schema", "algorithm", "assurance", "key_id", "purpose", "payload_sha256", "signed_at", "signature"],
+      "properties": {
+        "schema": {"const": "hapa.red-team.signature.v1"},
+        "algorithm": {"const": "ed25519"},
+        "assurance": {"const": "hapa-crypto-asymmetric-native-owner"},
+        "key_id": {"type": "string", "pattern": "^hapa-key:[a-f0-9]{32}$"},
+        "purpose": {"const": "hapa.red-team.target-federation-control.v1"},
+        "payload_sha256": {"$ref": "#/$defs/digest"},
+        "signed_at": {"type": "string", "format": "date-time"},
+        "signature": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  }
+}
