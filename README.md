@@ -25,7 +25,14 @@ Hapa needs a place where a Red Team can remember what it tried, what it proved, 
 4. Overwatch Kanban project `hapa-app-hapa-red-team`.
 5. Second Brain derived retrieval and capability maps.
 
-The Strix review is pinned to commit `bf29ac9fc6412231e287415f1125f190b2b44d0c`. Hapa Red Team adapts Strix's orchestration, skill, budget, resume, and reporting ideas behind a separate Hapa policy boundary; it does not copy or trust Strix's authorization or sandbox defaults.
+## Ownership and upstream attribution
+
+| Role | Source | What it owns |
+| --- | --- | --- |
+| Hapa Red Team | This repository | Original Hapa policy, evidence, Cards, Avatar memory, XP, reward-proposal, UI/API/CLI, and deterministic adapter implementation. |
+| Design influence | [usestrix/strix](https://github.com/usestrix/strix) at `bf29ac9fc6412231e287415f1125f190b2b44d0c` | Strix source, Apache-2.0 license, releases, and project claims. |
+
+**Hapa relationship: Adapted design.** The Strix review is pinned to the commit above. Hapa Red Team studies Strix's orchestration, skill, budget, resume, and reporting ideas behind a separate Hapa policy boundary; it does not vendor Strix or trust Strix's authorization or sandbox defaults.
 
 ## Interfaces
 
