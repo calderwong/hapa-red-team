@@ -10,6 +10,25 @@ Use Hapa as an artist kit. Apps and nodes are work surfaces or specialized paint
 Calder welcomes **for-profit and nonprofit teams and organizations** to suggest a clearly attributed ecosystem presence, service integration, public-interest pilot, connector, Card/Deck, agent route, or future decentralized-commerce experiment. This is an open invitation to explore, not a promise of partnership, acceptance, compatibility, decentralization, funding, commerce capability, or commercial outcome. Canonical guidance: `$HAPA_FRONT_DOOR_ROOT/docs/ECOSYSTEM_STAGE_AND_PARTICIPATION.md` ([public copy](https://github.com/calderwong/hapa/blob/main/docs/ECOSYSTEM_STAGE_AND_PARTICIPATION.md)).
 <!-- HAPA_ECOSYSTEM_CONTEXT_END -->
 
+## Place in the Hapa artist kit
+
+Hapa Red Team is the defensive inspection brush in the kit. It turns a bounded,
+authorized observation or validation into reusable evidence, Findings,
+Resolutions, Chronicle records, and lessons without treating curiosity, a board
+assignment, or an Avatar role as permission to attack.
+
+| Question | Truthful answer |
+| --- | --- |
+| Best jump-off point for | Authorized local security observation, deterministic training-range validation, evidence review, repair tracking, and defensive-memory workflows. |
+| Authority input | An exact current Scope Grant and registered loopback target or local fixture. Ambiguity fails closed. |
+| Records it owns | Scope/run/evidence state, Finding and Resolution workflow, local XP, Card/memory outboxes, and reward proposals. |
+| Neighboring Hapa capabilities | Keys/Crypto own key custody; Anvil evaluates Cards; Overwind acknowledges Card history; Lore/Second Brain own promoted memory; Bank alone can settle a reward. |
+| What it does not provide | General remote scanning, arbitrary shell execution, automatic exploit authority, Strix execution, Card acknowledgement, memory promotion, or financial settlement. |
+
+**Current state:** `lovable_local_mvp` is bounded to the deterministic,
+local-first surfaces and checks described here. It is not a production security
+service, penetration-testing authorization, or guarantee that a target is safe.
+
 Hapa Red Team is a local-first defensive Watchtower for the Hapa ecosystem. It continuously runs non-invasive observation Cards against explicitly registered local targets, and it turns authorized security work into evidence-backed Run, Finding, Resolution, Chronicle, XP, and Reward Proposal records.
 
 The product rule is simple: **always watching, never always attacking**.
