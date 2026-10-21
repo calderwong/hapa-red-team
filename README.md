@@ -98,7 +98,9 @@ The UI, API, and CLI are adapters over one Python application service and SQLite
 - Hapa Red Team can propose a reward; only Hapa Bank can settle it. The current Bank API is read-only, so settlement remains `unavailable` until a receipt-producing write contract exists.
 - Node-to-node is a signed offer/acceptance/receipt protocol scaffold. The target node must execute locally under its own policy; no general remote shell exists.
 
-See `SECURITY.md`, `docs/THREAT_MODEL.md`, and `docs/RULES_OF_ENGAGEMENT.md`.
+Start with the [documentation reading guide](docs/INDEX.md),
+[security policy](SECURITY.md), [threat model](docs/THREAT_MODEL.md), and
+[rules of engagement](docs/RULES_OF_ENGAGEMENT.md) before operating a target.
 
 ## Data ownership
 
