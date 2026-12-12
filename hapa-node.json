@@ -1,4 +1,7 @@
 {
+  "id": "hapa-red-team-node",
+  "name": "Hapa Red Team",
+  "intention": "Support authorized defensive observation and review of findings with auditable evidence.",
   "schema": "hapa.node.manifest.v1",
   "node_id": "hapa-red-team-node",
   "canonical_id": "hapa-red-team-node",
