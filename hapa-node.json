@@ -1,5 +1,9 @@
 {
   "schema": "hapa.node.manifest.v1",
+  "id": "hapa-red-team-node",
+  "name": "Hapa Red Team",
+  "desktopAlias": "~/Desktop/hapa-red-team-node",
+  "use_cases": ["Review a defensive finding and trace the owner evidence for its resolution."],
   "node_id": "hapa-red-team-node",
   "canonical_id": "hapa-red-team-node",
   "aliases": ["hapa-red-team", "Hapa Red Team", "Hapa-Red-Team"],
