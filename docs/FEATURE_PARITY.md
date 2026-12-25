@@ -22,3 +22,14 @@
 | Strix execution | none | none | adapter status | pinned review | n/a | scaffold only |
 | Node-to-node execution | `/v1/federation/validate-offer` | `validate-offer` | protocol view | local dry-run | protected | scaffold; remote disabled |
 | Docs reader | `/v1/docs` | `docs` | Docs | allowlisted files | protected/UI session | verified |
+
+## Read-only operator checks
+
+The [HTTP adapter](../hapa_red_team/api.py) and [CLI](../hapa_red_team/cli.py) expose local state to authorized operators. Prefix CLI commands with `python3 -m hapa_red_team`. The [Watchtower dashboard](../web/index.html) presents selected summaries. Use isolated fixture records for comparisons. These checks cover existing evidence only and grant no authority to start work or contact targets.
+
+| Capability | API | CLI | UI | Data source | Auth | Verification | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Check service identity | `GET /health` | `health` | Status rail | Running service | Public health or local CLI access | Match service identity and response state. Health alone leaves coverage unknown. | partial |
+| Review monitoring | `GET /v1/telemetry` | `telemetry --window-seconds 3600` | Coverage & Monitoring | Existing telemetry window | Protected read, `telemetry.read` for scoped access | Set `window_seconds` to 3600 and compare the same time span. Keep missing evidence visible. | partial |
+| Read local diagnostics | `GET /v1/diagnostics` | `diagnostics` | No exact report view confirmed | Application diagnostics | Protected read, `evidence.read` for scoped access | Compare the summary fields in the fixture environment without launching additional checks. | partial |
+| Review event history | `GET /v1/events` | `events` | Dashboard summaries omit raw records | SQLite event history | Protected read, `evidence.read` for scoped access | Compare ordered fixture identifiers with matching pagination. Keep private ledger content out of the report. | partial |
